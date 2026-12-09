@@ -1,1 +1,8 @@
-docs/
+docs/*
+!docs/ERD.md
+!docs/ERD-TeamFlow.pdf
+
+.env
+vendor/
+node_modules/
+dist/
