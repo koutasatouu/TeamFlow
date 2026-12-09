@@ -29,11 +29,11 @@ Fitur ditambahkan bertahap sesuai milestone. Lihat bagian [Status](#status).
 
 | Bagian | Yang dipakai |
 |---|---|
-| Backend | PHP 8.2+, Laravel (REST API), JWT |
-| Frontend | React, Vite |
-| Database | MySQL |
+| Backend | PHP 8.3+, Laravel 13 (REST API), JWT |
+| Frontend | React, Vite, Tailwind CSS, DaisyUI |
+| Database | PostgreSQL di [Neon](https://neon.tech) |
 | Dokumentasi API | Postman |
-| Deployment | Vercel (frontend), hosting terpisah untuk backend |
+| Deployment | Vercel (frontend), Render (backend) |
 
 ## Struktur repositori
 
@@ -48,7 +48,7 @@ TeamFlow/
 
 ## Menjalankan di lokal
 
-Yang perlu terpasang: PHP 8.2+, Composer, Node.js 20+, dan MySQL.
+Yang perlu terpasang: PHP 8.3+ (versi minimum menyesuaikan Laravel 13, dengan ekstensi `pdo_pgsql`), Composer, dan Node.js 20+. Database tidak perlu dipasang lokal karena memakai Neon, cukup punya akun dan project di sana.
 
 ### Backend
 
@@ -59,7 +59,16 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Buat database kosong, isi kredensialnya di `.env`, lalu:
+Ambil connection string dari dashboard Neon (tombol Connect) dan isi di `.env`:
+
+```env
+DB_CONNECTION=pgsql
+DB_URL=postgresql://user:password@host/dbname?sslmode=require
+```
+
+Satu project Neon bisa dipakai bersama, tapi sebaiknya tiap orang membuat branch database sendiri di Neon agar migrasi dan data uji tidak saling menimpa. Jangan commit isi `.env`.
+
+Lalu jalankan:
 
 ```bash
 php artisan migrate --seed
@@ -78,6 +87,48 @@ npm run dev
 ```
 
 Pastikan `VITE_API_URL` di `.env` mengarah ke alamat backend. Aplikasi terbuka di `http://localhost:5173`.
+
+## Environment variable
+
+Jangan pernah commit file `.env`. Yang masuk repo hanya `.env.example` berisi nama variabel tanpa nilai asli.
+
+**Backend (`backend/.env`)**
+
+| Variabel | Fungsi |
+|---|---|
+| `APP_ENV`, `APP_DEBUG` | Di produksi isi `production` dan `false` |
+| `APP_KEY` | Dibuat dengan `php artisan key:generate` |
+| `APP_URL` | Alamat backend |
+| `DB_CONNECTION`, `DB_URL` | Koneksi ke Neon |
+| `JWT_SECRET` | Kunci penanda token. Panjang dan acak, beda untuk lokal dan produksi |
+| `JWT_TTL` | Masa berlaku token |
+| `FRONTEND_URL` | Alamat frontend yang diizinkan lewat CORS |
+
+**Frontend (`frontend/.env`)**
+
+| Variabel | Fungsi |
+|---|---|
+| `VITE_API_URL` | Alamat backend. Semua variabel `VITE_` ikut terlihat di browser, jadi jangan isi rahasia |
+
+## Deployment
+
+Alurnya: database di Neon, backend di Render, frontend di Vercel. Deploy dalam urutan itu.
+
+**Database (Neon)**
+- Pakai connection string langsung (tanpa `-pooler`) untuk menjalankan migrasi.
+- Pakai branch terpisah untuk produksi dan pengembangan.
+
+**Backend (Render)**
+- Dibuat sebagai Web Service dengan Docker, root directory `backend`. Render tidak punya runtime PHP bawaan, jadi `backend/Dockerfile` diperlukan.
+- Isi semua variabel backend di atas lewat menu Environment di Render, bukan di repo.
+- Migrasi produksi dengan `php artisan migrate --force`. Jangan menjalankan `--seed` di produksi.
+- Paket gratis Render tidur setelah tidak dipakai, jadi request pertama bisa lambat sampai satu menit. Buka dulu sebelum demo.
+
+**Frontend (Vercel)**
+- Root directory `frontend`, build command `npm run build`, output `dist`.
+- Isi `VITE_API_URL` dengan alamat backend di Render.
+- Tambahkan `frontend/vercel.json` agar rute React Router tidak 404 saat halaman di-refresh.
+- Setelah URL Vercel jadi, isi `FRONTEND_URL` di Render supaya CORS mengizinkannya.
 
 ## Status
 
