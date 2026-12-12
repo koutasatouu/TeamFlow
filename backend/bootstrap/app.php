@@ -16,6 +16,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'auth.jwt' => \App\Http\Middleware\AuthenticateJwt::class,
         ]);
+
+        // Check the token before loading models from the URL, so a guest
+        // gets 401 rather than 404.
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            prepend: \App\Http\Middleware\AuthenticateJwt::class,
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // The API always answers in JSON, even without an Accept header.

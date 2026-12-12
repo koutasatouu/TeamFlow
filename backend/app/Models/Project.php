@@ -22,6 +22,25 @@ class Project extends Model
         ];
     }
 
+    /** The user's role in this project: owner, member, viewer, or null. */
+    public function roleOf(?User $user): ?string
+    {
+        if (! $user) {
+            return null;
+        }
+
+        if ($this->relationLoaded('memberships')) {
+            return $this->memberships->firstWhere('user_id', $user->id)?->role;
+        }
+
+        return $this->memberships()->where('user_id', $user->id)->value('role');
+    }
+
+    public function hasRole(?User $user, string ...$roles): bool
+    {
+        return in_array($this->roleOf($user), $roles, true);
+    }
+
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'owner_id');

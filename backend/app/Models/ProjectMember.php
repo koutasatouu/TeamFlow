@@ -13,6 +13,11 @@ class ProjectMember extends Model
 
     public $timestamps = false;
 
+    protected static function booted(): void
+    {
+        static::creating(fn (ProjectMember $member) => $member->joined_at ??= now());
+    }
+
     protected function casts(): array
     {
         return [
