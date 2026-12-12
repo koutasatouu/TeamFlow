@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\ActivityLogController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BoardColumnController;
 use App\Http\Controllers\Api\CommentController;
+use App\Http\Controllers\Api\ContributionController;
 use App\Http\Controllers\Api\ProjectController;
 use App\Http\Controllers\Api\ProjectMemberController;
 use App\Http\Controllers\Api\TaskController;
@@ -49,6 +50,7 @@ Route::middleware('auth.jwt')->group(function () {
     Route::post('tasks/{task}/dependencies', [TaskDependencyController::class, 'store'])->name('tasks.dependencies.store');
     Route::delete('tasks/{task}/dependencies/{dependsOn}', [TaskDependencyController::class, 'destroy'])->name('tasks.dependencies.destroy');
 
+    Route::get('projects/{project}/contributions', [ContributionController::class, 'index'])->name('projects.contributions.index');
     Route::get('projects/{project}/activities', [ActivityLogController::class, 'index'])->name('projects.activities.index');
 
     Route::get('tasks/{task}/comments', [CommentController::class, 'index'])->name('tasks.comments.index');
