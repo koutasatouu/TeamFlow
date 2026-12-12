@@ -9,6 +9,7 @@ use App\Http\Resources\MemberResource;
 use App\Models\Project;
 use App\Models\ProjectMember;
 use App\Models\User;
+use App\Services\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -18,6 +19,8 @@ use Illuminate\Validation\ValidationException;
 
 class ProjectMemberController extends Controller
 {
+    public function __construct(private ActivityLogger $activity) {}
+
     public function index(Project $project): AnonymousResourceCollection
     {
         Gate::authorize('view', $project);
@@ -44,6 +47,9 @@ class ProjectMemberController extends Controller
             'role' => $request->validated('role'),
         ]);
 
+        $this->activity->log($project, 'member.added', $user,
+            "{$this->activity->actorName()} added {$user->name} as {$member->role}.", ['role' => $member->role]);
+
         return (new MemberResource($member->load('user')))->response()->setStatusCode(201);
     }
 
@@ -52,7 +58,14 @@ class ProjectMemberController extends Controller
         $member = $this->findMember($project, $user);
         $this->guardOwner($member, 'The owner role cannot be changed.');
 
+        $oldRole = $member->role;
         $member->update(['role' => $request->validated('role')]);
+
+        if ($oldRole !== $member->role) {
+            $this->activity->log($project, 'member.role_changed', $user,
+                "{$this->activity->actorName()} changed {$user->name}'s role from {$oldRole} to {$member->role}.",
+                ['before' => ['role' => $oldRole], 'after' => ['role' => $member->role]]);
+        }
 
         if ($member->role === 'viewer') {
             $this->unassignFromTasks($project, $user);
@@ -73,9 +86,14 @@ class ProjectMemberController extends Controller
         $member = $this->findMember($project, $user);
         $this->guardOwner($member, 'The owner cannot be removed from the project.');
 
-        DB::transaction(function () use ($member, $project, $user) {
+        DB::transaction(function () use ($member, $project, $user, $request) {
             $this->unassignFromTasks($project, $user);
             $member->delete();
+
+            $leaving = $request->user()->is($user);
+            $this->activity->log($project, $leaving ? 'member.left' : 'member.removed', $user,
+                $leaving ? "{$user->name} left the project." : "{$this->activity->actorName()} removed {$user->name} from the project.",
+                ['role' => $member->role]);
         });
 
         return response()->json(['message' => 'Member removed.']);

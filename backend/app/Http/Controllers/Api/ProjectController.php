@@ -7,6 +7,7 @@ use App\Http\Requests\Project\StoreProjectRequest;
 use App\Http\Requests\Project\UpdateProjectRequest;
 use App\Http\Resources\ProjectResource;
 use App\Models\Project;
+use App\Services\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\Gate;
 
 class ProjectController extends Controller
 {
+    public function __construct(private ActivityLogger $activity) {}
+
     public const DEFAULT_COLUMNS = [
         ['name' => 'To Do', 'is_done_column' => false],
         ['name' => 'In Progress', 'is_done_column' => false],
@@ -47,6 +50,9 @@ class ProjectController extends Controller
                 $project->columns()->create($column + ['position' => $position]);
             }
 
+            $this->activity->log($project, 'project.created', $project,
+                "{$this->activity->actorName()} created the project \"{$project->name}\".");
+
             return $project;
         });
 
@@ -64,7 +70,13 @@ class ProjectController extends Controller
 
     public function update(UpdateProjectRequest $request, Project $project): ProjectResource
     {
+        $before = $project->getAttributes();
         $project->update($request->validated());
+
+        if ($changes = $this->activity->changes($project, $before)) {
+            $this->activity->log($project, 'project.updated', $project,
+                "{$this->activity->actorName()} updated the project.", $changes);
+        }
 
         return $this->show($project);
     }
@@ -74,6 +86,8 @@ class ProjectController extends Controller
     {
         Gate::authorize('delete', $project);
 
+        $this->activity->log($project, 'project.deleted', $project,
+            "{$this->activity->actorName()} deleted the project \"{$project->name}\".");
         $project->delete();
 
         return response()->json(['message' => 'Project deleted.']);

@@ -3,10 +3,14 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Task\MoveTaskRequest;
 use App\Http\Requests\Task\TaskRequest;
 use App\Http\Resources\TaskResource;
+use App\Models\BoardColumn;
 use App\Models\Project;
 use App\Models\Task;
+use App\Services\ActivityLogger;
+use App\Services\TaskWorkflow;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -15,6 +19,8 @@ use Illuminate\Support\Facades\Gate;
 
 class TaskController extends Controller
 {
+    public function __construct(private ActivityLogger $activity, private TaskWorkflow $workflow) {}
+
     /** Filters: ?column_id=, ?assignee_id=, ?priority=, ?search= */
     public function index(Request $request, Project $project): AnonymousResourceCollection
     {
@@ -47,13 +53,19 @@ class TaskController extends Controller
         $columnId = $data['column_id'] ?? $project->columns()->value('id');
 
         $task = DB::transaction(function () use ($request, $project, $data, $columnId) {
-            $task = $project->tasks()->create(collect($data)->except('assignee_ids')->all() + [
+            $task = $project->tasks()->make(collect($data)->except('assignee_ids')->all() + [
                 'column_id' => $columnId,
                 'created_by' => $request->user()->id,
                 'position' => (int) $project->tasks()->where('column_id', $columnId)->max('position') + 1,
             ]);
+            $this->workflow->applyColumnState($task, $request->user());
+            $task->save();
 
             $this->syncAssignees($task, $data['assignee_ids'] ?? [], $request->user()->id);
+
+            $this->activity->log($project, 'task.created', $task,
+                "{$this->activity->actorName()} created the task \"{$task->title}\".",
+                ['column' => $task->column->only('id', 'name'), 'assignee_ids' => $data['assignee_ids'] ?? []]);
 
             return $task;
         });
@@ -73,14 +85,39 @@ class TaskController extends Controller
         $data = $request->validated();
 
         DB::transaction(function () use ($request, $task, $data) {
+            $before = $task->getAttributes();
             $task->update(collect($data)->except('assignee_ids')->all());
+            $changes = $this->activity->changes($task, $before);
 
             if (array_key_exists('assignee_ids', $data)) {
-                $this->syncAssignees($task, $data['assignee_ids'], $request->user()->id);
+                $result = $this->syncAssignees($task, $data['assignee_ids'], $request->user()->id);
+
+                if ($result['attached'] || $result['detached']) {
+                    $changes['assignees'] = ['added' => $result['attached'], 'removed' => $result['detached']];
+                }
+            }
+
+            if ($changes) {
+                $this->activity->log($task->project, 'task.updated', $task,
+                    "{$this->activity->actorName()} updated the task \"{$task->title}\".", $changes);
             }
         });
 
         return $this->show($task);
+    }
+
+    /**
+     * Move to another column or position. Leaving the first column starts
+     * the task and entering a done column finishes it; both need every task
+     * it depends on to be finished.
+     */
+    public function move(MoveTaskRequest $request, Task $task): TaskResource
+    {
+        $target = BoardColumn::findOrFail($request->validated('column_id'));
+
+        $this->workflow->move($task, $target, $request->validated('position'), $request->user());
+
+        return $this->show($task->refresh());
     }
 
     /** Soft delete. */
@@ -88,14 +125,16 @@ class TaskController extends Controller
     {
         Gate::authorize('delete', $task);
 
+        $this->activity->log($task->project, 'task.deleted', $task,
+            "{$this->activity->actorName()} deleted the task \"{$task->title}\".");
         $task->delete();
 
         return response()->json(['message' => 'Task deleted.']);
     }
 
-    private function syncAssignees(Task $task, array $userIds, int $assignedBy): void
+    private function syncAssignees(Task $task, array $userIds, int $assignedBy): array
     {
-        $task->assignees()->sync(
+        return $task->assignees()->sync(
             collect($userIds)->mapWithKeys(fn ($id) => [$id => ['assigned_by' => $assignedBy]])->all()
         );
     }
