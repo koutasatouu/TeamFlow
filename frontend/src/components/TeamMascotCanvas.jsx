@@ -22,11 +22,14 @@ export function TeamMascotCanvas({
     gradApricot: `gradApricot-${uid}`,
   };
   const [pointerOffset, setPointerOffset] = useState({ x: 0, y: 0 });
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  );
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReducedMotion(media.matches);
     const onChange = (event) => setReducedMotion(event.matches);
     media.addEventListener('change', onChange);
     return () => media.removeEventListener('change', onChange);
