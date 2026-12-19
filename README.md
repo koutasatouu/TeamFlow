@@ -29,7 +29,7 @@ Fitur ditambahkan bertahap sesuai milestone. Lihat bagian [Status](#status).
 
 | Bagian | Yang dipakai |
 |---|---|
-| Backend | PHP 8.3+, Laravel 13 (REST API), JWT |
+| Backend | PHP 8.4+, Laravel 13 (REST API), JWT |
 | Frontend | React, Vite, Tailwind CSS, DaisyUI |
 | Database | PostgreSQL di [Neon](https://neon.tech) |
 | Dokumentasi API | Postman |
@@ -48,7 +48,7 @@ TeamFlow/
 
 ## Menjalankan di lokal
 
-Yang perlu terpasang: PHP 8.3+ (versi minimum menyesuaikan Laravel 13, dengan ekstensi `pdo_pgsql`), Composer, dan Node.js 20+. Database tidak perlu dipasang lokal karena memakai Neon, cukup punya akun dan project di sana.
+Yang perlu terpasang: PHP 8.4+ (versi minimum menyesuaikan Laravel 13, dengan ekstensi `pdo_pgsql`), Composer, dan Node.js 20+. Database tidak perlu dipasang lokal karena memakai Neon, cukup punya akun dan project di sana.
 
 ### Backend
 
@@ -141,12 +141,10 @@ Alurnya: database di Neon, backend di Render, frontend di Vercel. Deploy dalam u
 
 | Peran | Anggota |
 |---|---|
-| Project Manager | (nama - NIM) |
-| Project Manager | (nama - NIM) |
-| Backend | (nama - NIM) |
-| Backend | (nama - NIM) |
-| Frontend | (nama - NIM) |
-| Frontend | (nama - NIM) |
+| Project Manager | Raditya Abib Shanau - 2400018051 |
+| Backend | Raihan Rafi Samudra - 2400018041 |
+| Frontend | Muhammad Miko Ardiyansyah - 2400018057 |
+| Frontend | Rafi Ardan Fathiy Story - 2400018050 |
 
 ## Cara berkontribusi
 
