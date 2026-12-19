@@ -1,6 +1,42 @@
 @import "tailwindcss";
 @plugin "daisyui" {
-  themes: light --default;
+  themes: teamflow --default;
+}
+
+/* Tema TeamFlow: warna mengikuti halaman auth (tinta gelap + aksen biru). */
+@plugin "daisyui/theme" {
+  name: "teamflow";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #f6f8fb;
+  --color-base-300: #e5e7eb;
+  --color-base-content: #111318;
+  --color-primary: #2563eb;
+  --color-primary-content: #ffffff;
+  --color-secondary: #111318;
+  --color-secondary-content: #ffffff;
+  --color-accent: #0ea5e9;
+  --color-accent-content: #ffffff;
+  --color-neutral: #111318;
+  --color-neutral-content: #ffffff;
+  --color-info: #0284c7;
+  --color-info-content: #ffffff;
+  --color-success: #15803d;
+  --color-success-content: #ffffff;
+  --color-warning: #b45309;
+  --color-warning-content: #ffffff;
+  --color-error: #dc2626;
+  --color-error-content: #ffffff;
+  --radius-selector: 1rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
 }
 
 @theme {
