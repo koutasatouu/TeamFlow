@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ActivityLogController;
 use App\Http\Controllers\Api\BoardColumnController;
+use App\Http\Controllers\Api\CommentController;
 use App\Http\Controllers\Api\ProjectController;
 use App\Http\Controllers\Api\ProjectMemberController;
 use App\Http\Controllers\Api\TaskController;
@@ -43,5 +45,12 @@ Route::middleware('auth:api')->group(function () {
         Route::match(['put', 'patch'], 'tasks/{task}', [TaskController::class, 'update'])->middleware('project.role:member')->whereNumber('task');
         Route::delete('tasks/{task}', [TaskController::class, 'destroy'])->middleware('project.role:member')->whereNumber('task');
         Route::post('tasks/{task}/move', [TaskController::class, 'move'])->middleware('project.role:member')->whereNumber('task');
+
+        Route::get('tasks/{task}/comments', [CommentController::class, 'index'])->middleware('project.role:viewer')->whereNumber('task');
+        Route::post('tasks/{task}/comments', [CommentController::class, 'store'])->middleware('project.role:member')->whereNumber('task');
+        Route::match(['put', 'patch'], 'comments/{comment}', [CommentController::class, 'update'])->middleware('project.role:member')->whereNumber('comment');
+        Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->middleware('project.role:member')->whereNumber('comment');
+
+        Route::get('activity', [ActivityLogController::class, 'index'])->middleware('project.role:viewer');
     });
 });
