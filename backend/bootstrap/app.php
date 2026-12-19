@@ -12,8 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias(['project.role' => \App\Http\Middleware\EnsureProjectRole::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // API selalu membalas JSON, termasuk 401, 404, dan 422.
+        $exceptions->shouldRenderJsonWhen(fn ($request) => $request->is('api/*') || $request->expectsJson());
     })->create();
