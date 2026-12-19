@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2, Lock, Mail } from 'lucide-react';
 import { AuthLayout } from '../components/AuthLayout';
 import { AuthInput } from '../components/AuthInput';
-import { authService } from '../services/authService';
+import { useAuth } from '../context/AuthContext';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -15,6 +15,8 @@ export function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [mascotMood, setMascotMood] = useState('idle');
 
+  const { login } = useAuth();
+  const navigate = useNavigate();
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
 
@@ -72,7 +74,7 @@ export function LoginPage() {
 
     setIsSubmitting(true);
     try {
-      await authService.login({
+      await login({
         email: form.email.trim(),
         password: form.password,
       });
@@ -81,30 +83,21 @@ export function LoginPage() {
         type: 'success',
         text: 'Berhasil masuk. Mengarahkan ke ruang kerja TeamFlow…',
       });
+      navigate('/projects', { replace: true });
     } catch (error) {
-      const apiErrors = error.response?.data?.errors;
-      if (apiErrors) {
+      if (error.errors) {
         setErrors({
-          email: apiErrors.email?.[0] || '',
-          password: apiErrors.password?.[0] || '',
+          email: error.fieldError('email'),
+          password: error.fieldError('password'),
         });
-        if (apiErrors.email) {
+        if (error.errors.email) {
           emailRef.current?.focus();
-        } else if (apiErrors.password) {
+        } else if (error.errors.password) {
           passwordRef.current?.focus();
         }
-      } else if (error.code === 'ERR_NETWORK') {
-        setStatusMessage({
-          type: 'error',
-          text: 'Server API belum terhubung. Pastikan backend Laravel berjalan lalu coba lagi.',
-        });
       } else {
-        setStatusMessage({
-          type: 'error',
-          text:
-            error.response?.data?.message ||
-            'Email atau kata sandi belum sesuai. Periksa kembali lalu coba lagi.',
-        });
+        // 401 (email/password salah), 429 (terlalu banyak percobaan), atau jaringan: pesan sudah disiapkan ApiError.
+        setStatusMessage({ type: 'error', text: error.message });
       }
     } finally {
       setIsSubmitting(false);

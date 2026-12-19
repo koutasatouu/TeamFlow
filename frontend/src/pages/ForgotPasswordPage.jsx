@@ -41,16 +41,7 @@ export function ForgotPasswordPage() {
       setIsSent(true);
       setMascotMood('happy');
     } catch (err) {
-      if (err.code === 'ERR_NETWORK') {
-        setNetworkError(
-          'Server API belum terhubung. Pastikan backend Laravel berjalan lalu coba lagi.'
-        );
-      } else {
-        setNetworkError(
-          err.response?.data?.message ||
-            'Gagal mengirim tautan atur ulang. Periksa email lalu coba lagi.'
-        );
-      }
+      setNetworkError(err.message);
     } finally {
       setIsSubmitting(false);
     }
