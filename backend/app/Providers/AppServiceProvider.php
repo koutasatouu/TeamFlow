@@ -41,7 +41,10 @@ class AppServiceProvider extends ServiceProvider
 
         // Batas percobaan login: 5 per menit per kombinasi email + IP.
         RateLimiter::for('login', function (Request $request) {
-            return Limit::perMinute(5)->by(strtolower((string) $request->input('email')).'|'.$request->ip());
+            $email = $request->input('email');
+            $email = is_string($email) ? strtolower($email) : '';
+
+            return Limit::perMinute(5)->by($email.'|'.$request->ip());
         });
     }
 }
