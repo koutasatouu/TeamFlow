@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2, Lock, Mail, User } from 'lucide-react';
 import { AuthLayout } from '../components/AuthLayout';
 import { AuthInput } from '../components/AuthInput';
-import { authService } from '../services/authService';
+import { useAuth } from '../context/AuthContext';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -41,6 +41,8 @@ export function RegisterPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [mascotMood, setMascotMood] = useState('idle');
 
+  const { register } = useAuth();
+  const navigate = useNavigate();
   const nameRef = useRef(null);
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
@@ -78,6 +80,8 @@ export function RegisterPage() {
       nextErrors.password = 'Buat kata sandi minimal 8 karakter.';
     } else if (form.password.length < 8) {
       nextErrors.password = 'Kata sandi terlalu pendek. Gunakan minimal 8 karakter.';
+    } else if (!/[A-Za-z]/.test(form.password) || !/\d/.test(form.password)) {
+      nextErrors.password = 'Kata sandi harus memuat huruf dan angka.';
     }
 
     if (!form.passwordConfirmation) {
@@ -105,7 +109,7 @@ export function RegisterPage() {
 
     setIsSubmitting(true);
     try {
-      await authService.register({
+      await register({
         name: form.name.trim(),
         email: form.email.trim(),
         password: form.password,
@@ -116,30 +120,20 @@ export function RegisterPage() {
         type: 'success',
         text: 'Akun berhasil dibuat. Selamat bergabung di TeamFlow.',
       });
+      navigate('/projects', { replace: true });
     } catch (error) {
-      const apiErrors = error.response?.data?.errors;
-      if (apiErrors) {
+      if (error.errors) {
         setErrors({
-          name: apiErrors.name?.[0] || '',
-          email: apiErrors.email?.[0] || '',
-          password: apiErrors.password?.[0] || '',
-          passwordConfirmation: apiErrors.password_confirmation?.[0] || '',
+          name: error.fieldError('name'),
+          email: error.fieldError('email'),
+          password: error.fieldError('password'),
+          passwordConfirmation: error.fieldError('password_confirmation'),
         });
-        if (apiErrors.name) nameRef.current?.focus();
-        else if (apiErrors.email) emailRef.current?.focus();
-        else if (apiErrors.password) passwordRef.current?.focus();
-      } else if (error.code === 'ERR_NETWORK') {
-        setStatusMessage({
-          type: 'error',
-          text: 'Server API belum terhubung. Pastikan backend Laravel berjalan lalu coba lagi.',
-        });
+        if (error.errors.name) nameRef.current?.focus();
+        else if (error.errors.email) emailRef.current?.focus();
+        else if (error.errors.password) passwordRef.current?.focus();
       } else {
-        setStatusMessage({
-          type: 'error',
-          text:
-            error.response?.data?.message ||
-            'Pendaftaran belum berhasil. Periksa data kamu lalu coba lagi.',
-        });
+        setStatusMessage({ type: 'error', text: error.message });
       }
     } finally {
       setIsSubmitting(false);
