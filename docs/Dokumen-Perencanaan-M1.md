@@ -2,18 +2,18 @@
 
 **Mata Kuliah:** Pemrograman Web Dinamis 2026
 
-**Nama Kelompok:** (isi nama kelompok)
+**Nama Kelompok:** TechTree
 
 **Topik Proyek:** TeamFlow (Sistem Manajemen Tugas Kelompok Berbasis Web dengan Pelacakan Kontribusi Anggota)
 
 ## 1. Identitas Kelompok
 
-| Peran | Nama | NIM | GitHub |
-|---|---|---|---|
-| Ketua / Project Manager | (isi) | (isi) | koutasatouu |
-| Backend (Laravel) | (isi) | (isi) | raihan1945 |
-| Frontend: Setup dan Fondasi | (isi) | (isi) | Miko-Ard |
-| Frontend: Desain dan Halaman | (isi) | (isi) | (isi) |
+| Peran                        | Nama                      | NIM        | GitHub      |
+| ---------------------------- | ------------------------- | ---------- | ----------- |
+| Ketua / Project Manager      | Raditya Abib Shanau       | 2400018051 | koutasatouu |
+| Backend (Laravel)            | Raihan Rafi Samudra       | 2400018041 | raihan1945  |
+| Frontend: Setup dan Fondasi  | Muhammad Miko Ardiyansyah | 2400018057 | Miko-Ard    |
+| Frontend: Desain dan Halaman | Rafi Ardan Fathiy Story   | 2400018050 | rafiardan22 |
 
 ## 2. Rancangan Aplikasi Web
 
@@ -39,12 +39,12 @@
 
 **Stack Teknologi:**
 
-| Bagian | Teknologi |
-|---|---|
-| Backend | PHP 8.3, Laravel 13 (REST API), autentikasi JWT |
-| Frontend | React 19, Vite 6, Tailwind CSS 4, DaisyUI 5 |
-| Basis Data | PostgreSQL (Neon) |
-| Deployment | Vercel (frontend), Render (backend) |
+| Bagian     | Teknologi                                       |
+| ---------- | ----------------------------------------------- |
+| Backend    | PHP 8.3, Laravel 13 (REST API), autentikasi JWT |
+| Frontend   | React 19, Vite 6, Tailwind CSS 4, DaisyUI 5     |
+| Basis Data | PostgreSQL (Neon)                               |
+| Deployment | Vercel (frontend), Render (backend)             |
 
 Backend dan frontend dipisah dan berkomunikasi lewat REST API.
 
@@ -52,7 +52,7 @@ Backend dan frontend dipisah dan berkomunikasi lewat REST API.
 
 Basis data relasional PostgreSQL dengan 16 tabel. Diagram lengkapnya ada di halaman berikut.
 
-{{ERD}}
+![ERD TeamFlow](img/erd.png)
 
 ### Relasi utama
 
@@ -63,28 +63,28 @@ Basis data relasional PostgreSQL dengan 16 tabel. Diagram lengkapnya ada di hala
 
 ### Struktur tabel inti
 
-| Tabel | Kolom utama | Keterangan |
-|---|---|---|
-| `users` | id, name, email (unik), password, token_version, deleted_at | Akun pengguna |
-| `refresh_tokens` | id, user_id, token_hash, expires_at, revoked_at | Sesi login |
-| `projects` | id, owner_id, name, description, status, deadline | Project kelompok |
-| `project_members` | id, project_id, user_id, role | Keanggotaan dan peran |
-| `board_columns` | id, project_id, name, position, is_done_column | Kolom kanban |
-| `tasks` | id, project_id, column_id, title, priority, weight, due_date, completed_at | Tugas |
-| `comments` | id, task_id, user_id, parent_id, body | Diskusi tugas |
-| `activity_logs` | id, user_id, project_id, action, properties, created_at | Jejak aktivitas |
+| Tabel             | Kolom utama                                                                | Keterangan            |
+| ----------------- | -------------------------------------------------------------------------- | --------------------- |
+| `users`           | id, name, email (unik), password, token_version, deleted_at                | Akun pengguna         |
+| `refresh_tokens`  | id, user_id, token_hash, expires_at, revoked_at                            | Sesi login            |
+| `projects`        | id, owner_id, name, description, status, deadline                          | Project kelompok      |
+| `project_members` | id, project_id, user_id, role                                              | Keanggotaan dan peran |
+| `board_columns`   | id, project_id, name, position, is_done_column                             | Kolom kanban          |
+| `tasks`           | id, project_id, column_id, title, priority, weight, due_date, completed_at | Tugas                 |
+| `comments`        | id, task_id, user_id, parent_id, body                                      | Diskusi tugas         |
+| `activity_logs`   | id, user_id, project_id, action, properties, created_at                    | Jejak aktivitas       |
 
 ### Tabel inovasi dan pendukung
 
-| Tabel | Fungsi |
-|---|---|
-| `task_assignees` | Penanggung jawab tugas |
-| `task_dependencies` | Prasyarat antar tugas |
+| Tabel                    | Fungsi                                 |
+| ------------------------ | -------------------------------------- |
+| `task_assignees`         | Penanggung jawab tugas                 |
+| `task_dependencies`      | Prasyarat antar tugas                  |
 | `contribution_snapshots` | Riwayat laporan kontribusi per periode |
-| `checklist_items` | Rincian langkah dalam tugas |
-| `labels`, `task_labels` | Penandaan tugas |
-| `project_invitations` | Undangan anggota |
-| `notifications` | Pemberitahuan |
+| `checklist_items`        | Rincian langkah dalam tugas            |
+| `labels`, `task_labels`  | Penandaan tugas                        |
+| `project_invitations`    | Undangan anggota                       |
+| `notifications`          | Pemberitahuan                          |
 
 ## 4. Repositori dan Inisialisasi Proyek
 
@@ -105,13 +105,13 @@ TeamFlow/
 
 **Alur Kolaborasi:** branch `main` dilindungi. Setiap perubahan dikerjakan di branch fitur, lalu digabungkan lewat Pull Request yang di-review anggota lain. Pembagian tugas dicatat di GitHub Issues.
 
-**Status Setup Lingkungan (per 12 Desember 2026):**
+**Status Setup Lingkungan (per 19 Desember 2026):**
 
-| Komponen | Status |
-|---|---|
-| Repositori, README, dan ERD | Selesai |
-| Proteksi branch `main` | Selesai |
-| Project database di Neon | Selesai |
-| Inisialisasi Laravel 13 di `backend/` | Selesai |
-| Koneksi Laravel ke Neon, migration, dan JWT | Dalam pengerjaan |
-| Inisialisasi React dengan Vite, halaman login dan register | Dalam review (branch `feat/auth-ui`) |
+| Komponen                                                                  | Status  |
+| ------------------------------------------------------------------------- | ------- |
+| Repositori, README, dan ERD                                               | Selesai |
+| Proteksi branch `main`                                                    | Selesai |
+| Project database di Neon                                                  | Selesai |
+| Inisialisasi Laravel 13 di `backend/`                                     | Selesai |
+| Migration, model, dan JWT di backend (PR #97 dan #100 sudah masuk `main`) | Selesai |
+| Inisialisasi React dengan Vite, halaman login dan register (PR #84)       | Selesai |
