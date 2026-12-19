@@ -41,7 +41,7 @@
 
 | Bagian     | Teknologi                                       |
 | ---------- | ----------------------------------------------- |
-| Backend    | PHP 8.3, Laravel 13 (REST API), autentikasi JWT |
+| Backend    | PHP 8.4, Laravel 13 (REST API), autentikasi JWT |
 | Frontend   | React 19, Vite 6, Tailwind CSS 4, DaisyUI 5     |
 | Basis Data | PostgreSQL (Neon)                               |
 | Deployment | Vercel (frontend), Render (backend)             |
