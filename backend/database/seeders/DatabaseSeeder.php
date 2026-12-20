@@ -7,6 +7,8 @@ use App\Models\Comment;
 use App\Models\Project;
 use App\Models\ProjectMember;
 use App\Models\Task;
+use App\Models\TaskAssignee;
+use App\Models\TaskDependency;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -63,6 +65,13 @@ class DatabaseSeeder extends Seeder
             }
             $task->save();
         }
+
+        // Penugasan dan dependensi contoh: "Buat migration" menunggu "Rancang ERD".
+        $tasks = Task::where('project_id', $project->id)->orderBy('position')->get();
+        foreach ([[$tasks[0], $owner], [$tasks[1], $member], [$tasks[2], $member]] as [$task, $user]) {
+            TaskAssignee::create(['task_id' => $task->id, 'user_id' => $user->id, 'assigned_by' => $owner->id]);
+        }
+        TaskDependency::create(['task_id' => $tasks[1]->id, 'depends_on_task_id' => $tasks[0]->id]);
 
         $first = Task::where('project_id', $project->id)->first();
         $comment = new Comment(['body' => 'Mulai dari tabel inti dulu ya.']);
