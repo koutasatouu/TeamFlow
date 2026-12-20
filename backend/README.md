@@ -1,58 +1,177 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# TeamFlow Backend
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+REST API untuk TeamFlow, dibangun dengan Laravel 13 dan autentikasi JWT (HS256). Database memakai PostgreSQL di Neon; tes memakai SQLite in-memory. Semua endpoint ada di prefix `/api` dan selalu membalas JSON.
 
-## About Laravel
+Gambaran proyek ada di [README utama](../README.md), rancangan tabel di [docs/ERD.md](../docs/ERD.md).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Prasyarat
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- PHP 8.4 (`composer.lock` memerlukan 8.4; `composer.json` hanya menulis `^8.3`)
+- Ekstensi PHP `pdo_pgsql` (koneksi ke Neon). Untuk tes cukup `pdo_sqlite`
+- [Composer](https://getcomposer.org) 2
+- Akun dan database PostgreSQL di [Neon](https://neon.tech)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Cek versi dan ekstensi:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php -v
+php -m | grep -i pdo
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Instalasi
 
-## Contributing
+```bash
+cd backend
+composer install
+cp .env.example .env
+php artisan key:generate
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Lalu isi `.env` seperti bagian berikut.
 
-## Code of Conduct
+## Konfigurasi `.env`
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Jangan commit `.env`. Isi nilai asli hanya di berkas lokal.
 
-## Security Vulnerabilities
+| Variabel | Fungsi |
+|---|---|
+| `APP_KEY` | Diisi otomatis oleh `php artisan key:generate` |
+| `APP_URL` | Alamat backend, contoh `http://localhost:8000`. Dipakai juga sebagai `issuer` JWT |
+| `FRONTEND_URL` | Alamat frontend yang diizinkan CORS, contoh `http://localhost:5173` |
+| `DB_CONNECTION` | `pgsql` |
+| `DB_URL` | Connection string dari Neon (tombol Connect), bentuk `postgresql://user:password@host/dbname?sslmode=require`. Jika diisi, nilai `DB_HOST`, `DB_DATABASE`, dan seterusnya diabaikan |
+| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `DB_SSLMODE` | Alternatif dari `DB_URL`. `DB_SSLMODE` bawaannya `require` |
+| `JWT_SECRET` | Kunci penanda token. Wajib, minimal 32 karakter acak |
+| `JWT_TTL_MINUTES` | Masa berlaku access token dalam menit (bawaan 15) |
+| `JWT_REFRESH_TTL_DAYS` | Masa berlaku refresh token dalam hari (bawaan 14) |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### JWT_SECRET
 
-## License
+Buat string acak dan tempel ke `.env`:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php -r "echo bin2hex(random_bytes(32));"
+```
+
+```env
+JWT_SECRET=<hasil perintah di atas>
+```
+
+Pakai nilai yang berbeda untuk lokal dan produksi.
+
+## Migrasi dan data contoh
+
+```bash
+php artisan migrate --seed
+```
+
+Perintah ini membuat tabel dan mengisi data contoh dari `database/seeders/DatabaseSeeder.php`: satu project ("Proyek Akhir PWD") dengan tiga kolom (To Do, In Progress, Done), empat task, dan satu komentar.
+
+Akun untuk uji, semuanya berpassword `password`:
+
+| Email | Nama | Peran di project contoh |
+|---|---|---|
+| `owner@teamflow.test` | Budi Owner | owner |
+| `member@teamflow.test` | Siti Member | member |
+| `viewer@teamflow.test` | Andi Viewer | viewer |
+
+Seeder hanya untuk lokal. Jangan jalankan `--seed` di produksi; di sana cukup `php artisan migrate --force`.
+
+## Menjalankan server
+
+```bash
+php artisan serve
+```
+
+API tersedia di `http://localhost:8000/api`. Pemeriksaan sederhana: `GET http://localhost:8000/up`.
+
+## Menjalankan tes
+
+```bash
+php artisan test
+```
+
+Tes memakai SQLite in-memory dan `JWT_SECRET` dari `phpunit.xml`, jadi tidak menyentuh database Neon dan tidak membutuhkan `.env`. Berkasnya ada di `tests/Feature` (auth, project, peran, papan dan task, komentar dan log aktivitas, keamanan).
+
+## Ringkasan endpoint
+
+Prefix `/api`. Kirim header `Accept: application/json` pada setiap request (di Postman tambahkan manual); tanpa header itu, endpoint terlindungi yang diakses tanpa token saat ini membalas 500, bukan 401. Endpoint selain `auth/register`, `auth/login`, dan `auth/refresh` memerlukan header `Authorization: Bearer <access_token>`.
+
+Peran project bersifat berjenjang: `viewer` < `member` < `owner`. Kolom "Peran" adalah peran minimum yang diperlukan.
+
+### Autentikasi
+
+| Method | Path | Fungsi | Sukses | Galat umum |
+|---|---|---|---|---|
+| POST | `/auth/register` | Daftar. Body: `name`, `email`, `password`, `password_confirmation` (min. 8, huruf dan angka) | 201 | 422, 429 |
+| POST | `/auth/login` | Masuk. Body: `email`, `password` | 200 | 401, 422, 429 |
+| POST | `/auth/refresh` | Tukar `refresh_token` dengan pasangan token baru | 200 | 401, 422 |
+| POST | `/auth/logout` | Keluar, mencabut sesi | 200 | 401 |
+| GET | `/auth/me` | Data pengguna yang sedang masuk | 200 | 401 |
+
+Login dibatasi 5 percobaan per menit per kombinasi email dan IP; register 10 per menit; refresh 30 per menit.
+
+### Project dan anggota
+
+| Method | Path | Peran | Fungsi | Sukses |
+|---|---|---|---|---|
+| GET | `/projects` | login | Daftar project milik atau diikuti pengguna (paginasi, `per_page` 1-100) | 200 |
+| POST | `/projects` | login | Buat project | 201 |
+| GET | `/projects/{project}` | viewer | Detail project | 200 |
+| PUT/PATCH | `/projects/{project}` | owner | Ubah project | 200 |
+| DELETE | `/projects/{project}` | owner | Hapus project | 204 |
+| GET | `/projects/{project}/members` | viewer | Daftar anggota | 200 |
+| POST | `/projects/{project}/members` | owner | Tambah anggota berdasarkan email yang sudah terdaftar | 201 |
+| PATCH | `/projects/{project}/members/{user}` | owner | Ubah peran anggota | 200 |
+| DELETE | `/projects/{project}/members/{user}` | viewer | Keluarkan anggota (viewer hanya boleh dirinya sendiri; pemeriksaan lanjutan di controller) | 204 |
+
+Galat khusus: 404 email belum terdaftar, 409 pengguna sudah anggota, 409 peran atau keanggotaan owner tidak boleh diubah atau dikeluarkan.
+
+### Kolom papan
+
+| Method | Path | Peran | Fungsi | Sukses |
+|---|---|---|---|---|
+| GET | `/projects/{project}/columns` | viewer | Daftar kolom | 200 |
+| POST | `/projects/{project}/columns` | owner | Tambah kolom | 201 |
+| PUT/PATCH | `/projects/{project}/columns/{column}` | owner | Ubah kolom | 200 |
+| DELETE | `/projects/{project}/columns/{column}` | owner | Hapus kolom | 204 |
+
+Menghapus kolom yang masih berisi task membalas 409.
+
+### Task
+
+| Method | Path | Peran | Fungsi | Sukses |
+|---|---|---|---|---|
+| GET | `/projects/{project}/tasks` | viewer | Daftar task. Query: `column_id`, `priority`, `q`, `per_page` | 200 |
+| POST | `/projects/{project}/tasks` | member | Buat task | 201 |
+| GET | `/projects/{project}/tasks/{task}` | viewer | Detail task | 200 |
+| PUT/PATCH | `/projects/{project}/tasks/{task}` | member | Ubah task (bukan kolomnya) | 200 |
+| DELETE | `/projects/{project}/tasks/{task}` | member | Hapus task | 204 |
+| POST | `/projects/{project}/tasks/{task}/move` | member | Pindah kolom dan urutan. Body: `column_id`, `position` (opsional) | 200 |
+
+Mengirim `column_id` lewat PUT/PATCH membalas 422; gunakan `/move`.
+
+### Komentar dan aktivitas
+
+| Method | Path | Peran | Fungsi | Sukses |
+|---|---|---|---|---|
+| GET | `/projects/{project}/tasks/{task}/comments` | viewer | Daftar komentar (paginasi) | 200 |
+| POST | `/projects/{project}/tasks/{task}/comments` | member | Tambah komentar | 201 |
+| PUT/PATCH | `/projects/{project}/comments/{comment}` | member | Ubah komentar (hanya penulis, selain itu 403) | 200 |
+| DELETE | `/projects/{project}/comments/{comment}` | member | Hapus komentar (penulis atau owner, selain itu 403) | 204 |
+| GET | `/projects/{project}/activity` | viewer | Log aktivitas. Query: `subject_type`, `action`, `per_page` | 200 |
+
+### Kode status umum
+
+| Kode | Arti |
+|---|---|
+| 401 | Token tidak ada, tidak valid, atau kedaluwarsa; atau email/password salah |
+| 403 | Bukan anggota project, atau peran tidak cukup |
+| 404 | Project, task, atau data lain tidak ditemukan |
+| 409 | Konflik aturan bisnis (anggota ganda, kolom tidak kosong, perubahan owner) |
+| 422 | Validasi gagal |
+| 429 | Terlalu banyak permintaan (rate limit) |
+
+Endpoint di luar prefix `auth` dibatasi 120 permintaan per menit per pengguna.
+
+Endpoint untuk dependensi antar task, penugasan task, dan laporan kontribusi belum ada di `routes/api.php`.

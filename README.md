@@ -101,7 +101,8 @@ Jangan pernah commit file `.env`. Yang masuk repo hanya `.env.example` berisi na
 | `APP_URL` | Alamat backend |
 | `DB_CONNECTION`, `DB_URL` | Koneksi ke Neon |
 | `JWT_SECRET` | Kunci penanda token. Panjang dan acak, beda untuk lokal dan produksi |
-| `JWT_TTL` | Masa berlaku token |
+| `JWT_TTL_MINUTES` | Masa berlaku access token (menit) |
+| `JWT_REFRESH_TTL_DAYS` | Masa berlaku refresh token (hari) |
 | `FRONTEND_URL` | Alamat frontend yang diizinkan lewat CORS |
 
 **Frontend (`frontend/.env`)**
