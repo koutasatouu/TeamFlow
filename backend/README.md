@@ -95,7 +95,7 @@ Tes memakai SQLite in-memory dan `JWT_SECRET` dari `phpunit.xml`, jadi tidak men
 
 ## Ringkasan endpoint
 
-Prefix `/api`. Endpoint selain `auth/register`, `auth/login`, dan `auth/refresh` memerlukan header `Authorization: Bearer <access_token>`.
+Prefix `/api`. Kirim header `Accept: application/json` pada setiap request (di Postman tambahkan manual); tanpa header itu, endpoint terlindungi yang diakses tanpa token saat ini membalas 500, bukan 401. Endpoint selain `auth/register`, `auth/login`, dan `auth/refresh` memerlukan header `Authorization: Bearer <access_token>`.
 
 Peran project bersifat berjenjang: `viewer` < `member` < `owner`. Kolom "Peran" adalah peran minimum yang diperlukan.
 
