@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class TaskDependency extends Model
+{
+    public const UPDATED_AT = null;
+
+    protected $fillable = ['task_id', 'depends_on_task_id'];
+
+    /** Task yang menunggu. */
+    public function task(): BelongsTo
+    {
+        return $this->belongsTo(Task::class);
+    }
+
+    /** Task prasyarat. */
+    public function prerequisite(): BelongsTo
+    {
+        return $this->belongsTo(Task::class, 'depends_on_task_id');
+    }
+}

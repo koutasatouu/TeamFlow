@@ -51,4 +51,9 @@ class Project extends Model
     {
         return $this->hasMany(ActivityLog::class);
     }
+
+    public function contributionSnapshots(): HasMany
+    {
+        return $this->hasMany(ContributionSnapshot::class);
+    }
 }
