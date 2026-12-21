@@ -1,0 +1,4326 @@
+{
+  "info": {
+    "name": "TeamFlow API",
+    "description": "REST API TeamFlow (Laravel + JWT).\n\n**Cara pakai**\n1. Jalankan backend: `php artisan serve` (default `http://localhost:8000`). Ubah variabel `base_url` kalau alamatnya lain.\n2. Jalankan **Auth > Register** atau **Auth > Login**. Token otomatis tersimpan ke variabel `token`.\n3. Jalankan **Projects > Buat project**. `project_id`, `column_id`, dan `done_column_id` ikut tersimpan.\n4. Request lain memakai variabel itu. Folder bisa dijalankan berurutan dengan Collection Runner.\n\nSemua request di luar register/login/refresh memakai Bearer `{{token}}` dari level koleksi.\n\n**Role**: owner (kelola project, anggota, kolom), member (task & komentar), viewer (hanya baca). User yang bukan anggota project mendapat 404, bukan 403.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "member_email",
+      "value": "siti@example.com",
+      "type": "string"
+    },
+    {
+      "key": "member_user_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "project_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "column_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "done_column_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "new_column_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "task_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "task2_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "comment_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "description": "Register, login, refresh token, dan logout. Register/login/refresh: rate limit 10 per menit.",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Membuat akun dan langsung login. Password minimal 8 karakter, berisi huruf dan angka. Rate limit 10 kali per menit per IP + email.\n\nScript test menyimpan `token`, `refresh_token`, dan `user_id` ke variabel koleksi.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Budi Santoso\",\n  \"email\": \"budi@example.com\",\n  \"password\": \"rahasia123\",\n  \"password_confirmation\": \"rahasia123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/auth/register",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "register"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Budi Santoso\",\n  \"email\": \"budi@example.com\",\n  \"password\": \"rahasia123\",\n  \"password_confirmation\": \"rahasia123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"user\": {\n    \"id\": 1,\n    \"name\": \"Budi Santoso\",\n    \"email\": \"budi@example.com\",\n    \"is_active\": true,\n    \"last_login_at\": \"2026-12-21T10:00:00+07:00\",\n    \"created_at\": \"2026-12-21T10:00:00+07:00\"\n  },\n  \"access_token\": \"eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIiwidmVyIjoxfQ.signature\",\n  \"token_type\": \"bearer\",\n  \"expires_in\": 3600,\n  \"refresh_token\": \"3f9a1c0e7b2d4a6f8e1c3b5d7f9a2c4e6b8d0f1a3c5e7b9d1f3a5c7e9b1d3f5a\",\n  \"refresh_expires_in\": 1209600\n}"
+            },
+            {
+              "name": "422 Unprocessable Content",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/auth/register",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "register"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Budi Santoso\",\n  \"email\": \"budi@example.com\",\n  \"password\": \"rahasia123\",\n  \"password_confirmation\": \"rahasia123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"The email has already been taken.\",\n  \"errors\": {\n    \"email\": [\n      \"The email has already been taken.\"\n    ]\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.access_token) {",
+                  "    pm.collectionVariables.set('token', res.access_token);",
+                  "    pm.collectionVariables.set('refresh_token', res.refresh_token);",
+                  "}",
+                  "if (res.user) { pm.collectionVariables.set('user_id', res.user.id); }",
+                  "pm.test('Token diterima', () => pm.expect(res.access_token).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Login dengan email dan password. Script test menyimpan `token`, `refresh_token`, dan `user_id` ke variabel koleksi, jadi request lain langsung terautentikasi.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"budi@example.com\",\n  \"password\": \"rahasia123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/auth/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"budi@example.com\",\n  \"password\": \"rahasia123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"user\": {\n    \"id\": 1,\n    \"name\": \"Budi Santoso\",\n    \"email\": \"budi@example.com\",\n    \"is_active\": true,\n    \"last_login_at\": \"2026-12-21T10:00:00+07:00\",\n    \"created_at\": \"2026-12-21T10:00:00+07:00\"\n  },\n  \"access_token\": \"eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIiwidmVyIjoxfQ.signature\",\n  \"token_type\": \"bearer\",\n  \"expires_in\": 3600,\n  \"refresh_token\": \"3f9a1c0e7b2d4a6f8e1c3b5d7f9a2c4e6b8d0f1a3c5e7b9d1f3a5c7e9b1d3f5a\",\n  \"refresh_expires_in\": 1209600\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/auth/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"budi@example.com\",\n  \"password\": \"rahasia123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Invalid email or password.\"\n}"
+            },
+            {
+              "name": "403 Forbidden",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/auth/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"budi@example.com\",\n  \"password\": \"rahasia123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This account has been deactivated.\"\n}"
+            },
+            {
+              "name": "429 Too Many Requests",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/auth/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"budi@example.com\",\n  \"password\": \"rahasia123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Too Many Attempts.\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.access_token) {",
+                  "    pm.collectionVariables.set('token', res.access_token);",
+                  "    pm.collectionVariables.set('refresh_token', res.refresh_token);",
+                  "}",
+                  "if (res.user) { pm.collectionVariables.set('user_id', res.user.id); }",
+                  "pm.test('Token diterima', () => pm.expect(res.access_token).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/refresh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "Menukar refresh token (64 karakter) dengan pasangan token baru. Refresh token lama langsung dicabut (rotasi). Script test memperbarui `token` dan `refresh_token`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/auth/refresh",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "refresh"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"user\": {\n    \"id\": 1,\n    \"name\": \"Budi Santoso\",\n    \"email\": \"budi@example.com\",\n    \"is_active\": true,\n    \"last_login_at\": \"2026-12-21T10:00:00+07:00\",\n    \"created_at\": \"2026-12-21T10:00:00+07:00\"\n  },\n  \"access_token\": \"eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIiwidmVyIjoxfQ.signature\",\n  \"token_type\": \"bearer\",\n  \"expires_in\": 3600,\n  \"refresh_token\": \"3f9a1c0e7b2d4a6f8e1c3b5d7f9a2c4e6b8d0f1a3c5e7b9d1f3a5c7e9b1d3f5a\",\n  \"refresh_expires_in\": 1209600\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/auth/refresh",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "refresh"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Invalid or expired refresh token.\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.access_token) {",
+                  "    pm.collectionVariables.set('token', res.access_token);",
+                  "    pm.collectionVariables.set('refresh_token', res.refresh_token);",
+                  "}",
+                  "if (res.user) { pm.collectionVariables.set('user_id', res.user.id); }",
+                  "pm.test('Token diterima', () => pm.expect(res.access_token).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Data user yang sedang login."
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/auth/me",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "me"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"user\": {\n    \"id\": 1,\n    \"name\": \"Budi Santoso\",\n    \"email\": \"budi@example.com\",\n    \"is_active\": true,\n    \"last_login_at\": \"2026-12-21T10:00:00+07:00\",\n    \"created_at\": \"2026-12-21T10:00:00+07:00\"\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/auth/me",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "me"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Mengakhiri access token saat ini. `refresh_token` opsional; kalau dikirim, refresh token itu ikut dicabut.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/auth/logout",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "logout"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Logged out.\"\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/auth/logout",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "logout"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('token', '');",
+                  "pm.collectionVariables.set('refresh_token', '');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout semua perangkat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/logout-all",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "logout-all"
+              ]
+            },
+            "description": "Mencabut semua refresh token dan membatalkan semua access token milik user (token_version naik)."
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/auth/logout-all",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "logout-all"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Logged out from all devices.\"\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/auth/logout-all",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "logout-all"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('token', '');",
+                  "pm.collectionVariables.set('refresh_token', '');"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "description": "CRUD project.",
+      "item": [
+        {
+          "name": "List project",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/projects?",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "projects"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "active",
+                  "description": "active | archived",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Project yang diikuti user (owner, member, atau viewer), terbaru dulu."
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects?",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "active",
+                      "description": "active | archived",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"name\": \"Website Kampus\",\n      \"description\": \"Redesign situs fakultas.\",\n      \"status\": \"active\",\n      \"start_date\": \"2026-12-01\",\n      \"deadline\": \"2027-01-31\",\n      \"my_role\": \"owner\",\n      \"owner\": {\n        \"id\": 1,\n        \"name\": \"Budi Santoso\",\n        \"email\": \"budi@example.com\"\n      },\n      \"members_count\": 2,\n      \"tasks_count\": 0,\n      \"created_at\": \"2026-12-21T10:00:00+07:00\",\n      \"updated_at\": \"2026-12-21T10:00:00+07:00\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects?",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "active",
+                      "description": "active | archived",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Buat project",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/projects",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "projects"
+              ]
+            },
+            "description": "Pembuat jadi owner. Tiga kolom default dibuat otomatis: To Do, In Progress, Done (kolom selesai).\n\nScript test menyimpan `project_id`, `column_id` (kolom pertama), dan `done_column_id`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Website Kampus\",\n  \"description\": \"Redesign situs fakultas.\",\n  \"start_date\": \"2026-12-01\",\n  \"deadline\": \"2027-01-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Website Kampus\",\n  \"description\": \"Redesign situs fakultas.\",\n  \"start_date\": \"2026-12-01\",\n  \"deadline\": \"2027-01-31\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"Website Kampus\",\n    \"description\": \"Redesign situs fakultas.\",\n    \"status\": \"active\",\n    \"start_date\": \"2026-12-01\",\n    \"deadline\": \"2027-01-31\",\n    \"my_role\": \"owner\",\n    \"owner\": {\n      \"id\": 1,\n      \"name\": \"Budi Santoso\",\n      \"email\": \"budi@example.com\"\n    },\n    \"members_count\": 2,\n    \"tasks_count\": 0,\n    \"columns\": [\n      {\n        \"id\": 1,\n        \"project_id\": 1,\n        \"name\": \"To Do\",\n        \"position\": 0,\n        \"is_done_column\": false\n      },\n      {\n        \"id\": 2,\n        \"project_id\": 1,\n        \"name\": \"In Progress\",\n        \"position\": 1,\n        \"is_done_column\": false\n      },\n      {\n        \"id\": 3,\n        \"project_id\": 1,\n        \"name\": \"Done\",\n        \"position\": 2,\n        \"is_done_column\": true\n      }\n    ],\n    \"created_at\": \"2026-12-21T10:00:00+07:00\",\n    \"updated_at\": \"2026-12-21T10:00:00+07:00\"\n  }\n}"
+            },
+            {
+              "name": "422 Unprocessable Content",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Website Kampus\",\n  \"description\": \"Redesign situs fakultas.\",\n  \"start_date\": \"2026-12-01\",\n  \"deadline\": \"2027-01-31\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"The deadline field must be a date after or equal to start date.\",\n  \"errors\": {\n    \"deadline\": [\n      \"The deadline field must be a date after or equal to start date.\"\n    ]\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json().data;",
+                  "if (res && res.id) {",
+                  "    pm.collectionVariables.set('project_id', res.id);",
+                  "    const cols = res.columns || [];",
+                  "    if (cols.length) pm.collectionVariables.set('column_id', cols[0].id);",
+                  "    const done = cols.find(c => c.is_done_column);",
+                  "    if (done) pm.collectionVariables.set('done_column_id', done.id);",
+                  "}",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail project",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/projects/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "projects",
+                "{{project_id}}"
+              ]
+            },
+            "description": "Detail project beserta kolom board. Bisa diakses semua anggota."
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_id}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"Website Kampus\",\n    \"description\": \"Redesign situs fakultas.\",\n    \"status\": \"active\",\n    \"start_date\": \"2026-12-01\",\n    \"deadline\": \"2027-01-31\",\n    \"my_role\": \"owner\",\n    \"owner\": {\n      \"id\": 1,\n      \"name\": \"Budi Santoso\",\n      \"email\": \"budi@example.com\"\n    },\n    \"members_count\": 2,\n    \"tasks_count\": 0,\n    \"columns\": [\n      {\n        \"id\": 1,\n        \"project_id\": 1,\n        \"name\": \"To Do\",\n        \"position\": 0,\n        \"is_done_column\": false\n      },\n      {\n        \"id\": 2,\n        \"project_id\": 1,\n        \"name\": \"In Progress\",\n        \"position\": 1,\n        \"is_done_column\": false\n      },\n      {\n        \"id\": 3,\n        \"project_id\": 1,\n        \"name\": \"Done\",\n        \"position\": 2,\n        \"is_done_column\": true\n      }\n    ],\n    \"created_at\": \"2026-12-21T10:00:00+07:00\",\n    \"updated_at\": \"2026-12-21T10:00:00+07:00\"\n  }\n}"
+            },
+            {
+              "name": "404 Bukan anggota",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_id}}"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Not Found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update project",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/projects/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "projects",
+                "{{project_id}}"
+              ]
+            },
+            "description": "Hanya owner. Semua field opsional: `name`, `description`, `status` (active | archived), `start_date`, `deadline`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Website Kampus v2\",\n  \"status\": \"active\",\n  \"deadline\": \"2027-02-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_id}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Website Kampus v2\",\n  \"status\": \"active\",\n  \"deadline\": \"2027-02-15\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"Website Kampus v2\",\n    \"description\": \"Redesign situs fakultas.\",\n    \"status\": \"active\",\n    \"start_date\": \"2026-12-01\",\n    \"deadline\": \"2027-02-15\",\n    \"my_role\": \"owner\",\n    \"owner\": {\n      \"id\": 1,\n      \"name\": \"Budi Santoso\",\n      \"email\": \"budi@example.com\"\n    },\n    \"members_count\": 2,\n    \"tasks_count\": 0,\n    \"columns\": [\n      {\n        \"id\": 1,\n        \"project_id\": 1,\n        \"name\": \"To Do\",\n        \"position\": 0,\n        \"is_done_column\": false\n      },\n      {\n        \"id\": 2,\n        \"project_id\": 1,\n        \"name\": \"In Progress\",\n        \"position\": 1,\n        \"is_done_column\": false\n      },\n      {\n        \"id\": 3,\n        \"project_id\": 1,\n        \"name\": \"Done\",\n        \"position\": 2,\n        \"is_done_column\": true\n      }\n    ],\n    \"created_at\": \"2026-12-21T10:00:00+07:00\",\n    \"updated_at\": \"2026-12-21T10:00:00+07:00\"\n  }\n}"
+            },
+            {
+              "name": "403 Bukan owner",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_id}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Website Kampus v2\",\n  \"status\": \"active\",\n  \"deadline\": \"2027-02-15\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Only the project owner can do this.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Hapus project",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/projects/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "projects",
+                "{{project_id}}"
+              ]
+            },
+            "description": "Hanya owner. Soft delete: data tetap ada di database."
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_id}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Project deleted.\"\n}"
+            },
+            {
+              "name": "403 Bukan owner",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_id}}"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Only the project owner can do this.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Members",
+      "description": "Anggota project dan role-nya (owner, member, viewer). Pastikan user dengan `member_email` sudah register.",
+      "item": [
+        {
+          "name": "List anggota",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/projects/{{project_id}}/members",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "projects",
+                "{{project_id}}",
+                "members"
+              ]
+            },
+            "description": "Urut owner, member, lalu viewer."
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_id}}/members",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_id}}",
+                    "members"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"user\": {\n        \"id\": 1,\n        \"name\": \"Budi Santoso\",\n        \"email\": \"budi@example.com\"\n      },\n      \"role\": \"owner\",\n      \"joined_at\": \"2026-12-21T10:00:00+07:00\"\n    },\n    {\n      \"user\": {\n        \"id\": 2,\n        \"name\": \"Siti Aminah\",\n        \"email\": \"siti@example.com\"\n      },\n      \"role\": \"member\",\n      \"joined_at\": \"2026-12-21T10:00:00+07:00\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "403 Bukan owner",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_id}}/members",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_id}}",
+                    "members"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Only the project owner can do this.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Tambah anggota",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/projects/{{project_id}}/members",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "projects",
+                "{{project_id}}",
+                "members"
+              ]
+            },
+            "description": "Hanya owner. User harus sudah register dan aktif. `role`: member | viewer.\n\nScript test menyimpan `member_user_id`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{member_email}}\",\n  \"role\": \"member\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_id}}/members",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_id}}",
+                    "members"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{member_email}}\",\n  \"role\": \"member\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"user\": {\n      \"id\": 2,\n      \"name\": \"Siti Aminah\",\n      \"email\": \"siti@example.com\"\n    },\n    \"role\": \"member\",\n    \"joined_at\": \"2026-12-21T10:00:00+07:00\"\n  }\n}"
+            },
+            {
+              "name": "422 Unprocessable Content",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_id}}/members",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_id}}",
+                    "members"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{member_email}}\",\n  \"role\": \"member\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"No active account uses this email. Ask them to register first.\",\n  \"errors\": {\n    \"email\": [\n      \"No active account uses this email. Ask them to register first.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "422 Unprocessable Content",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_id}}/members",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_id}}",
+                    "members"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{member_email}}\",\n  \"role\": \"member\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This user is already in the project.\",\n  \"errors\": {\n    \"email\": [\n      \"This user is already in the project.\"\n    ]\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json().data;",
+                  "if (res && res.user) pm.collectionVariables.set('member_user_id', res.user.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah role anggota",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/projects/{{project_id}}/members/{{member_user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "projects",
+                "{{project_id}}",
+                "members",
+                "{{member_user_id}}"
+              ]
+            },
+            "description": "Hanya owner. Role owner tidak bisa diubah. Kalau diturunkan jadi viewer, user otomatis dilepas dari semua task di project ini.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"viewer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_id}}/members/{{member_user_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_id}}",
+                    "members",
+                    "{{member_user_id}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"role\": \"viewer\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"user\": {\n      \"id\": 2,\n      \"name\": \"Siti Aminah\",\n      \"email\": \"siti@example.com\"\n    },\n    \"role\": \"viewer\",\n    \"joined_at\": \"2026-12-21T10:00:00+07:00\"\n  }\n}"
+            },
+            {
+              "name": "422 Unprocessable Content",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_id}}/members/{{member_user_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_id}}",
+                    "members",
+                    "{{member_user_id}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"role\": \"viewer\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"The owner role cannot be changed.\",\n  \"errors\": {\n    \"role\": [\n      \"The owner role cannot be changed.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Hapus / keluar dari project",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/projects/{{project_id}}/members/{{member_user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "projects",
+                "{{project_id}}",
+                "members",
+                "{{member_user_id}}"
+              ]
+            },
+            "description": "Owner bisa mengeluarkan siapa saja kecuali dirinya. Member atau viewer bisa keluar sendiri dengan memakai `user_id` miliknya."
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_id}}/members/{{member_user_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_id}}",
+                    "members",
+                    "{{member_user_id}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Member removed.\"\n}"
+            },
+            {
+              "name": "422 Unprocessable Content",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_id}}/members/{{member_user_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_id}}",
+                    "members",
+                    "{{member_user_id}}"
+                  ]
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"The owner cannot be removed from the project.\",\n  \"errors\": {\n    \"role\": [\n      \"The owner cannot be removed from the project.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "403 Bukan owner",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_id}}/members/{{member_user_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_id}}",
+                    "members",
+                    "{{member_user_id}}"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Only the project owner can do this.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Columns",
+      "description": "Kolom board kanban.",
+      "item": [
+        {
+          "name": "Board (kolom + task)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/projects/{{project_id}}/columns",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "projects",
+                "{{project_id}}",
+                "columns"
+              ]
+            },
+            "description": "Seluruh board kanban: setiap kolom beserta task-nya sesuai urutan."
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_id}}/columns",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_id}}",
+                    "columns"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"project_id\": 1,\n      \"name\": \"To Do\",\n      \"position\": 0,\n      \"is_done_column\": false,\n      \"tasks\": [\n        {\n          \"id\": 10,\n          \"project_id\": 1,\n          \"column_id\": 1,\n          \"title\": \"Desain halaman login\",\n          \"description\": \"Mockup Figma untuk halaman login dan register.\",\n          \"priority\": \"high\",\n          \"weight\": 3,\n          \"position\": 1,\n          \"due_date\": \"2026-12-28\",\n          \"started_at\": null,\n          \"completed_at\": null,\n          \"creator\": {\n            \"id\": 1,\n            \"name\": \"Budi Santoso\",\n            \"email\": \"budi@example.com\"\n          },\n          \"assignees\": [\n            {\n              \"id\": 2,\n              \"name\": \"Siti Aminah\",\n              \"email\": \"siti@example.com\"\n            }\n          ],\n          \"comments_count\": 0,\n          \"created_at\": \"2026-12-21T10:00:00+07:00\",\n          \"updated_at\": \"2026-12-21T10:00:00+07:00\"\n        }\n      ]\n    },\n    {\n      \"id\": 2,\n      \"project_id\": 1,\n      \"name\": \"In Progress\",\n      \"position\": 1,\n      \"is_done_column\": false,\n      \"tasks\": []\n    },\n    {\n      \"id\": 3,\n      \"project_id\": 1,\n      \"name\": \"Done\",\n      \"position\": 2,\n      \"is_done_column\": true,\n      \"tasks\": []\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Tambah kolom",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/projects/{{project_id}}/columns",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "projects",
+                "{{project_id}}",
+                "columns"
+              ]
+            },
+            "description": "Hanya owner. Kolom baru ditaruh paling kanan. `position` dan `is_done_column` opsional.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Review\",\n  \"is_done_column\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_id}}/columns",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_id}}",
+                    "columns"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Review\",\n  \"is_done_column\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 4,\n    \"project_id\": 1,\n    \"name\": \"Review\",\n    \"position\": 3,\n    \"is_done_column\": false\n  }\n}"
+            },
+            {
+              "name": "403 Bukan owner",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_id}}/columns",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_id}}",
+                    "columns"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Review\",\n  \"is_done_column\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Only the project owner can do this.\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json().data;",
+                  "if (res && res.id) pm.collectionVariables.set('new_column_id', res.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update kolom",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/columns/{{new_column_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "columns",
+                "{{new_column_id}}"
+              ]
+            },
+            "description": "Hanya owner. Field opsional: `name`, `position`, `is_done_column`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Code Review\",\n  \"position\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/columns/{{new_column_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "columns",
+                    "{{new_column_id}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Code Review\",\n  \"position\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 4,\n    \"project_id\": 1,\n    \"name\": \"Code Review\",\n    \"position\": 2,\n    \"is_done_column\": false\n  }\n}"
+            },
+            {
+              "name": "403 Bukan owner",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/columns/{{new_column_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "columns",
+                    "{{new_column_id}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Code Review\",\n  \"position\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Only the project owner can do this.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Hapus kolom",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/columns/{{new_column_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "columns",
+                "{{new_column_id}}"
+              ]
+            },
+            "description": "Hanya owner. Kolom harus kosong, dan board minimal punya satu kolom."
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/columns/{{new_column_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "columns",
+                    "{{new_column_id}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Column deleted.\"\n}"
+            },
+            {
+              "name": "422 Unprocessable Content",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/columns/{{new_column_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "columns",
+                    "{{new_column_id}}"
+                  ]
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Move or delete the tasks in this column first.\",\n  \"errors\": {\n    \"column\": [\n      \"Move or delete the tasks in this column first.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "422 Unprocessable Content",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/columns/{{new_column_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "columns",
+                    "{{new_column_id}}"
+                  ]
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"A board needs at least one column.\",\n  \"errors\": {\n    \"column\": [\n      \"A board needs at least one column.\"\n    ]\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tasks",
+      "description": "CRUD task dan pemindahan di board.",
+      "item": [
+        {
+          "name": "List task",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/projects/{{project_id}}/tasks?",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "projects",
+                "{{project_id}}",
+                "tasks"
+              ],
+              "query": [
+                {
+                  "key": "column_id",
+                  "value": "{{column_id}}",
+                  "description": "ID kolom",
+                  "disabled": true
+                },
+                {
+                  "key": "assignee_id",
+                  "value": "{{user_id}}",
+                  "description": "ID user yang ditugaskan",
+                  "disabled": true
+                },
+                {
+                  "key": "priority",
+                  "value": "high",
+                  "description": "low | medium | high | urgent",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "login",
+                  "description": "Cari di judul (tidak peka huruf besar/kecil)",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Semua task project, urut kolom lalu posisi. Filter opsional (aktifkan di tab Params)."
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_id}}/tasks?",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_id}}",
+                    "tasks"
+                  ],
+                  "query": [
+                    {
+                      "key": "column_id",
+                      "value": "{{column_id}}",
+                      "description": "ID kolom",
+                      "disabled": true
+                    },
+                    {
+                      "key": "assignee_id",
+                      "value": "{{user_id}}",
+                      "description": "ID user yang ditugaskan",
+                      "disabled": true
+                    },
+                    {
+                      "key": "priority",
+                      "value": "high",
+                      "description": "low | medium | high | urgent",
+                      "disabled": true
+                    },
+                    {
+                      "key": "search",
+                      "value": "login",
+                      "description": "Cari di judul (tidak peka huruf besar/kecil)",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 10,\n      \"project_id\": 1,\n      \"column_id\": 1,\n      \"title\": \"Desain halaman login\",\n      \"description\": \"Mockup Figma untuk halaman login dan register.\",\n      \"priority\": \"high\",\n      \"weight\": 3,\n      \"position\": 1,\n      \"due_date\": \"2026-12-28\",\n      \"started_at\": null,\n      \"completed_at\": null,\n      \"creator\": {\n        \"id\": 1,\n        \"name\": \"Budi Santoso\",\n        \"email\": \"budi@example.com\"\n      },\n      \"assignees\": [\n        {\n          \"id\": 2,\n          \"name\": \"Siti Aminah\",\n          \"email\": \"siti@example.com\"\n        }\n      ],\n      \"comments_count\": 0,\n      \"created_at\": \"2026-12-21T10:00:00+07:00\",\n      \"updated_at\": \"2026-12-21T10:00:00+07:00\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Buat task",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/projects/{{project_id}}/tasks",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "projects",
+                "{{project_id}}",
+                "tasks"
+              ]
+            },
+            "description": "Owner dan member (viewer tidak bisa). Hanya `title` yang wajib. `priority`: low | medium | high | urgent. `weight`: 1 sampai 5. `column_id` default kolom pertama. `assignee_ids` hanya boleh berisi owner/member project.\n\nScript test menyimpan `task_id`, dan `task2_id` untuk task kedua (dipakai di contoh dependency).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Desain halaman login\",\n  \"description\": \"Mockup Figma untuk halaman login dan register.\",\n  \"priority\": \"high\",\n  \"weight\": 3,\n  \"due_date\": \"2026-12-28\",\n  \"column_id\": \"{{column_id}}\",\n  \"assignee_ids\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_id}}/tasks",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_id}}",
+                    "tasks"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Desain halaman login\",\n  \"description\": \"Mockup Figma untuk halaman login dan register.\",\n  \"priority\": \"high\",\n  \"weight\": 3,\n  \"due_date\": \"2026-12-28\",\n  \"column_id\": \"{{column_id}}\",\n  \"assignee_ids\": []\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 10,\n    \"project_id\": 1,\n    \"column_id\": 1,\n    \"title\": \"Desain halaman login\",\n    \"description\": \"Mockup Figma untuk halaman login dan register.\",\n    \"priority\": \"high\",\n    \"weight\": 3,\n    \"position\": 1,\n    \"due_date\": \"2026-12-28\",\n    \"started_at\": null,\n    \"completed_at\": null,\n    \"creator\": {\n      \"id\": 1,\n      \"name\": \"Budi Santoso\",\n      \"email\": \"budi@example.com\"\n    },\n    \"assignees\": [\n      {\n        \"id\": 2,\n        \"name\": \"Siti Aminah\",\n        \"email\": \"siti@example.com\"\n      }\n    ],\n    \"comments_count\": 0,\n    \"created_at\": \"2026-12-21T10:00:00+07:00\",\n    \"updated_at\": \"2026-12-21T10:00:00+07:00\"\n  }\n}"
+            },
+            {
+              "name": "422 Unprocessable Content",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_id}}/tasks",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_id}}",
+                    "tasks"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Desain halaman login\",\n  \"description\": \"Mockup Figma untuk halaman login dan register.\",\n  \"priority\": \"high\",\n  \"weight\": 3,\n  \"due_date\": \"2026-12-28\",\n  \"column_id\": \"{{column_id}}\",\n  \"assignee_ids\": []\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Each assignee must be an owner or member of this project.\",\n  \"errors\": {\n    \"assignee_ids.0\": [\n      \"Each assignee must be an owner or member of this project.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "403 Viewer",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_id}}/tasks",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_id}}",
+                    "tasks"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Desain halaman login\",\n  \"description\": \"Mockup Figma untuk halaman login dan register.\",\n  \"priority\": \"high\",\n  \"weight\": 3,\n  \"due_date\": \"2026-12-28\",\n  \"column_id\": \"{{column_id}}\",\n  \"assignee_ids\": []\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Viewers can only read this project.\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json().data;",
+                  "if (res && res.id) {",
+                  "    if (pm.collectionVariables.get('task_id') && pm.collectionVariables.get('task_id') != res.id) {",
+                  "        pm.collectionVariables.set('task2_id', pm.collectionVariables.get('task_id'));",
+                  "    }",
+                  "    pm.collectionVariables.set('task_id', res.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail task",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tasks/{{task_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tasks",
+                "{{task_id}}"
+              ]
+            },
+            "description": "Detail satu task. Bukan anggota project mendapat 404."
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tasks/{{task_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tasks",
+                    "{{task_id}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 10,\n    \"project_id\": 1,\n    \"column_id\": 1,\n    \"title\": \"Desain halaman login\",\n    \"description\": \"Mockup Figma untuk halaman login dan register.\",\n    \"priority\": \"high\",\n    \"weight\": 3,\n    \"position\": 1,\n    \"due_date\": \"2026-12-28\",\n    \"started_at\": null,\n    \"completed_at\": null,\n    \"creator\": {\n      \"id\": 1,\n      \"name\": \"Budi Santoso\",\n      \"email\": \"budi@example.com\"\n    },\n    \"assignees\": [\n      {\n        \"id\": 2,\n        \"name\": \"Siti Aminah\",\n        \"email\": \"siti@example.com\"\n      }\n    ],\n    \"comments_count\": 0,\n    \"created_at\": \"2026-12-21T10:00:00+07:00\",\n    \"updated_at\": \"2026-12-21T10:00:00+07:00\"\n  }\n}"
+            },
+            {
+              "name": "404 Bukan anggota",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tasks/{{task_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tasks",
+                    "{{task_id}}"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Not Found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update task",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tasks/{{task_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tasks",
+                "{{task_id}}"
+              ]
+            },
+            "description": "Owner dan member. Semua field opsional. `assignee_ids` mengganti seluruh daftar assignee. Untuk pindah kolom pakai endpoint Move.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Desain halaman login & register\",\n  \"priority\": \"urgent\",\n  \"assignee_ids\": [\n    \"{{member_user_id}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tasks/{{task_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tasks",
+                    "{{task_id}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Desain halaman login & register\",\n  \"priority\": \"urgent\",\n  \"assignee_ids\": [\n    \"{{member_user_id}}\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 10,\n    \"project_id\": 1,\n    \"column_id\": 1,\n    \"title\": \"Desain halaman login & register\",\n    \"description\": \"Mockup Figma untuk halaman login dan register.\",\n    \"priority\": \"urgent\",\n    \"weight\": 3,\n    \"position\": 1,\n    \"due_date\": \"2026-12-28\",\n    \"started_at\": null,\n    \"completed_at\": null,\n    \"creator\": {\n      \"id\": 1,\n      \"name\": \"Budi Santoso\",\n      \"email\": \"budi@example.com\"\n    },\n    \"assignees\": [\n      {\n        \"id\": 2,\n        \"name\": \"Siti Aminah\",\n        \"email\": \"siti@example.com\"\n      }\n    ],\n    \"comments_count\": 0,\n    \"created_at\": \"2026-12-21T10:00:00+07:00\",\n    \"updated_at\": \"2026-12-21T10:00:00+07:00\"\n  }\n}"
+            },
+            {
+              "name": "403 Viewer",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tasks/{{task_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tasks",
+                    "{{task_id}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Desain halaman login & register\",\n  \"priority\": \"urgent\",\n  \"assignee_ids\": [\n    \"{{member_user_id}}\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Viewers can only read this project.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Pindah task (kanban)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tasks/{{task_id}}/move",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tasks",
+                "{{task_id}}",
+                "move"
+              ]
+            },
+            "description": "Pindah ke kolom atau posisi lain. `position` opsional (default paling bawah).\n\nKeluar dari kolom pertama mengisi `started_at`, masuk kolom selesai mengisi `completed_at`. Keduanya ditolak (422) kalau masih ada task dependency yang belum selesai.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"column_id\": \"{{done_column_id}}\",\n  \"position\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tasks/{{task_id}}/move",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tasks",
+                    "{{task_id}}",
+                    "move"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"column_id\": \"{{done_column_id}}\",\n  \"position\": 0\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 10,\n    \"project_id\": 1,\n    \"column_id\": 3,\n    \"title\": \"Desain halaman login\",\n    \"description\": \"Mockup Figma untuk halaman login dan register.\",\n    \"priority\": \"high\",\n    \"weight\": 3,\n    \"position\": 0,\n    \"due_date\": \"2026-12-28\",\n    \"started_at\": \"2026-12-21T10:00:00+07:00\",\n    \"completed_at\": \"2026-12-21T10:00:00+07:00\",\n    \"creator\": {\n      \"id\": 1,\n      \"name\": \"Budi Santoso\",\n      \"email\": \"budi@example.com\"\n    },\n    \"assignees\": [\n      {\n        \"id\": 2,\n        \"name\": \"Siti Aminah\",\n        \"email\": \"siti@example.com\"\n      }\n    ],\n    \"comments_count\": 0,\n    \"created_at\": \"2026-12-21T10:00:00+07:00\",\n    \"updated_at\": \"2026-12-21T10:00:00+07:00\"\n  }\n}"
+            },
+            {
+              "name": "422 Diblokir dependency",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tasks/{{task_id}}/move",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tasks",
+                    "{{task_id}}",
+                    "move"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"column_id\": \"{{done_column_id}}\",\n  \"position\": 0\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This task cannot be finished yet. It is waiting on \\\"Setup database\\\".\",\n  \"errors\": {\n    \"column_id\": [\n      \"This task cannot be finished yet. It is waiting on \\\"Setup database\\\".\"\n    ]\n  },\n  \"blocking_tasks\": [\n    {\n      \"id\": 9,\n      \"title\": \"Setup database\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Hapus task",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tasks/{{task_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tasks",
+                "{{task_id}}"
+              ]
+            },
+            "description": "Soft delete. Owner, atau member yang membuat task itu."
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tasks/{{task_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tasks",
+                    "{{task_id}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Task deleted.\"\n}"
+            },
+            {
+              "name": "403 Forbidden",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tasks/{{task_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tasks",
+                    "{{task_id}}"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Only the project owner or the task creator can delete this task.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dependencies",
+      "description": "Ketergantungan antar task. Buat dua task dulu supaya `task_id` dan `task2_id` terisi.",
+      "item": [
+        {
+          "name": "List dependency",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tasks/{{task_id}}/dependencies",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tasks",
+                "{{task_id}}",
+                "dependencies"
+              ]
+            },
+            "description": "Task yang ditunggu (`dependencies`), task yang menunggu task ini (`dependents`), dan apakah task ini sedang terblokir."
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tasks/{{task_id}}/dependencies",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tasks",
+                    "{{task_id}}",
+                    "dependencies"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"dependencies\": [\n      {\n        \"id\": 9,\n        \"project_id\": 1,\n        \"column_id\": 1,\n        \"title\": \"Setup database\",\n        \"description\": \"Mockup Figma untuk halaman login dan register.\",\n        \"priority\": \"high\",\n        \"weight\": 3,\n        \"position\": 1,\n        \"due_date\": \"2026-12-28\",\n        \"started_at\": null,\n        \"completed_at\": null,\n        \"created_at\": \"2026-12-21T10:00:00+07:00\",\n        \"updated_at\": \"2026-12-21T10:00:00+07:00\"\n      }\n    ],\n    \"dependents\": [],\n    \"is_blocked\": true,\n    \"blocking_task_ids\": [\n      9\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Tambah dependency",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tasks/{{task_id}}/dependencies",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tasks",
+                "{{task_id}}",
+                "dependencies"
+              ]
+            },
+            "description": "Task ini menunggu `depends_on_task_id` selesai dulu. Harus satu project, tidak boleh ke diri sendiri, tidak boleh duplikat, dan tidak boleh membentuk loop.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"depends_on_task_id\": \"{{task2_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tasks/{{task_id}}/dependencies",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tasks",
+                    "{{task_id}}",
+                    "dependencies"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"depends_on_task_id\": \"{{task2_id}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"dependencies\": [\n      {\n        \"id\": 9,\n        \"project_id\": 1,\n        \"column_id\": 1,\n        \"title\": \"Setup database\",\n        \"description\": \"Mockup Figma untuk halaman login dan register.\",\n        \"priority\": \"high\",\n        \"weight\": 3,\n        \"position\": 1,\n        \"due_date\": \"2026-12-28\",\n        \"started_at\": null,\n        \"completed_at\": null,\n        \"created_at\": \"2026-12-21T10:00:00+07:00\",\n        \"updated_at\": \"2026-12-21T10:00:00+07:00\"\n      }\n    ],\n    \"dependents\": [],\n    \"is_blocked\": true,\n    \"blocking_task_ids\": [\n      9\n    ]\n  }\n}"
+            },
+            {
+              "name": "422 Unprocessable Content",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tasks/{{task_id}}/dependencies",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tasks",
+                    "{{task_id}}",
+                    "dependencies"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"depends_on_task_id\": \"{{task2_id}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"A task cannot depend on itself.\",\n  \"errors\": {\n    \"depends_on_task_id\": [\n      \"A task cannot depend on itself.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "422 Unprocessable Content",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tasks/{{task_id}}/dependencies",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tasks",
+                    "{{task_id}}",
+                    "dependencies"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"depends_on_task_id\": \"{{task2_id}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This would create a loop: \\\"Setup database\\\" already depends on \\\"Desain halaman login\\\".\",\n  \"errors\": {\n    \"depends_on_task_id\": [\n      \"This would create a loop: \\\"Setup database\\\" already depends on \\\"Desain halaman login\\\".\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Hapus dependency",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tasks/{{task_id}}/dependencies/{{task2_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tasks",
+                "{{task_id}}",
+                "dependencies",
+                "{{task2_id}}"
+              ]
+            },
+            "description": "Menghapus ketergantungan task ini pada `task2_id`."
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tasks/{{task_id}}/dependencies/{{task2_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tasks",
+                    "{{task_id}}",
+                    "dependencies",
+                    "{{task2_id}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Dependency removed.\"\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tasks/{{task_id}}/dependencies/{{task2_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tasks",
+                    "{{task_id}}",
+                    "dependencies",
+                    "{{task2_id}}"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This dependency does not exist.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Comments",
+      "description": "Komentar dan balasan pada task.",
+      "item": [
+        {
+          "name": "List komentar",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tasks/{{task_id}}/comments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tasks",
+                "{{task_id}}",
+                "comments"
+              ]
+            },
+            "description": "Terlama dulu, 50 per halaman (`?page=`). Balasan menunjuk induknya lewat `parent_id`."
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tasks/{{task_id}}/comments",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tasks",
+                    "{{task_id}}",
+                    "comments"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 5,\n      \"task_id\": 10,\n      \"parent_id\": null,\n      \"body\": \"Saya kerjakan mulai besok.\",\n      \"author\": {\n        \"id\": 2,\n        \"name\": \"Siti Aminah\",\n        \"email\": \"siti@example.com\"\n      },\n      \"edited_at\": null,\n      \"created_at\": \"2026-12-21T10:00:00+07:00\"\n    }\n  ],\n  \"links\": {\n    \"first\": \"http://localhost:8000/api/tasks/10/comments?page=1\",\n    \"last\": \"http://localhost:8000/api/tasks/10/comments?page=1\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"from\": 1,\n    \"last_page\": 1,\n    \"path\": \"http://localhost:8000/api/tasks/10/comments\",\n    \"per_page\": 50,\n    \"to\": 1,\n    \"total\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Tambah komentar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tasks/{{task_id}}/comments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tasks",
+                "{{task_id}}",
+                "comments"
+              ]
+            },
+            "description": "Owner dan member. `parent_id` opsional untuk membalas komentar lain di task yang sama. HTML dibuang.\n\nScript test menyimpan `comment_id`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Saya kerjakan mulai besok.\",\n  \"parent_id\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tasks/{{task_id}}/comments",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tasks",
+                    "{{task_id}}",
+                    "comments"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"body\": \"Saya kerjakan mulai besok.\",\n  \"parent_id\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 5,\n    \"task_id\": 10,\n    \"parent_id\": null,\n    \"body\": \"Saya kerjakan mulai besok.\",\n    \"author\": {\n      \"id\": 2,\n      \"name\": \"Siti Aminah\",\n      \"email\": \"siti@example.com\"\n    },\n    \"edited_at\": null,\n    \"created_at\": \"2026-12-21T10:00:00+07:00\"\n  }\n}"
+            },
+            {
+              "name": "403 Viewer",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tasks/{{task_id}}/comments",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tasks",
+                    "{{task_id}}",
+                    "comments"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"body\": \"Saya kerjakan mulai besok.\",\n  \"parent_id\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Viewers can only read this project.\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json().data;",
+                  "if (res && res.id) pm.collectionVariables.set('comment_id', res.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edit komentar",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/comments/{{comment_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "comments",
+                "{{comment_id}}"
+              ]
+            },
+            "description": "Hanya penulis komentar. `edited_at` terisi.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Saya kerjakan mulai lusa.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/comments/{{comment_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "comments",
+                    "{{comment_id}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"body\": \"Saya kerjakan mulai lusa.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": 5,\n    \"task_id\": 10,\n    \"parent_id\": null,\n    \"body\": \"Saya kerjakan mulai lusa.\",\n    \"author\": {\n      \"id\": 2,\n      \"name\": \"Siti Aminah\",\n      \"email\": \"siti@example.com\"\n    },\n    \"edited_at\": \"2026-12-21T10:00:00+07:00\",\n    \"created_at\": \"2026-12-21T10:00:00+07:00\"\n  }\n}"
+            },
+            {
+              "name": "403 Forbidden",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/comments/{{comment_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "comments",
+                    "{{comment_id}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"body\": \"Saya kerjakan mulai lusa.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Only the author can edit this comment.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Hapus komentar",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/comments/{{comment_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "comments",
+                "{{comment_id}}"
+              ]
+            },
+            "description": "Penulis komentar atau owner project."
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/comments/{{comment_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "comments",
+                    "{{comment_id}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Comment deleted.\"\n}"
+            },
+            {
+              "name": "403 Forbidden",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/comments/{{comment_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "comments",
+                    "{{comment_id}}"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "description": "Activity log dan laporan kontribusi.",
+      "item": [
+        {
+          "name": "Activity log",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/projects/{{project_id}}/activities?",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "projects",
+                "{{project_id}}",
+                "activities"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "task.moved",
+                  "description": "Contoh: task.created, task.moved, member.added",
+                  "disabled": true
+                },
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}",
+                  "description": "Pelaku",
+                  "disabled": true
+                },
+                {
+                  "key": "subject_type",
+                  "value": "task",
+                  "description": "project | user | column | task | comment",
+                  "disabled": true
+                },
+                {
+                  "key": "subject_id",
+                  "value": "{{task_id}}",
+                  "description": "ID subjek, dipakai bersama subject_type",
+                  "disabled": true
+                },
+                {
+                  "key": "per_page",
+                  "value": "20",
+                  "description": "1 sampai 100",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Riwayat aktivitas project, terbaru dulu, 20 per halaman. Filter opsional (aktifkan di tab Params)."
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_id}}/activities?",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_id}}",
+                    "activities"
+                  ],
+                  "query": [
+                    {
+                      "key": "action",
+                      "value": "task.moved",
+                      "description": "Contoh: task.created, task.moved, member.added",
+                      "disabled": true
+                    },
+                    {
+                      "key": "user_id",
+                      "value": "{{user_id}}",
+                      "description": "Pelaku",
+                      "disabled": true
+                    },
+                    {
+                      "key": "subject_type",
+                      "value": "task",
+                      "description": "project | user | column | task | comment",
+                      "disabled": true
+                    },
+                    {
+                      "key": "subject_id",
+                      "value": "{{task_id}}",
+                      "description": "ID subjek, dipakai bersama subject_type",
+                      "disabled": true
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "20",
+                      "description": "1 sampai 100",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 42,\n      \"action\": \"task.moved\",\n      \"description\": \"Budi Santoso moved \\\"Desain halaman login\\\" to Done.\",\n      \"user\": {\n        \"id\": 1,\n        \"name\": \"Budi Santoso\",\n        \"email\": \"budi@example.com\"\n      },\n      \"subject_type\": \"task\",\n      \"subject_id\": 10,\n      \"properties\": {\n        \"from\": {\n          \"id\": 1,\n          \"name\": \"To Do\"\n        },\n        \"to\": {\n          \"id\": 3,\n          \"name\": \"Done\"\n        }\n      },\n      \"created_at\": \"2026-12-21T10:00:00+07:00\"\n    }\n  ],\n  \"links\": {\n    \"first\": \"http://localhost:8000/api/projects/1/activities?page=1\",\n    \"last\": \"http://localhost:8000/api/projects/1/activities?page=1\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"from\": 1,\n    \"last_page\": 1,\n    \"path\": \"http://localhost:8000/api/projects/1/activities\",\n    \"per_page\": 20,\n    \"to\": 1,\n    \"total\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Laporan kontribusi",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/projects/{{project_id}}/contributions?",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "projects",
+                "{{project_id}}",
+                "contributions"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-12-01",
+                  "description": "Tanggal awal (YYYY-MM-DD)",
+                  "disabled": true
+                },
+                {
+                  "key": "to",
+                  "value": "2026-12-31",
+                  "description": "Tanggal akhir (YYYY-MM-DD)",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Kontribusi tiap anggota. Bobot task selesai dibagi rata ke assignee (atau ke yang menyelesaikan kalau tanpa assignee), jadi total share 100%. Periode opsional `from`/`to` (YYYY-MM-DD, inklusif)."
+          },
+          "response": [
+            {
+              "name": "Sukses",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_id}}/contributions?",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_id}}",
+                    "contributions"
+                  ],
+                  "query": [
+                    {
+                      "key": "from",
+                      "value": "2026-12-01",
+                      "description": "Tanggal awal (YYYY-MM-DD)",
+                      "disabled": true
+                    },
+                    {
+                      "key": "to",
+                      "value": "2026-12-31",
+                      "description": "Tanggal akhir (YYYY-MM-DD)",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"period\": {\n      \"from\": \"2026-12-01\",\n      \"to\": \"2026-12-31\"\n    },\n    \"summary\": {\n      \"total_tasks\": 8,\n      \"completed_tasks\": 5,\n      \"in_progress_tasks\": 2,\n      \"overdue_tasks\": 1,\n      \"completion_rate_percent\": 62.5,\n      \"total_weight\": 20,\n      \"completed_weight\": 13,\n      \"completed_in_period\": 5,\n      \"credited_weight_in_period\": 13.0\n    },\n    \"members\": [\n      {\n        \"user\": {\n          \"id\": 2,\n          \"name\": \"Siti Aminah\",\n          \"email\": \"siti@example.com\"\n        },\n        \"role\": \"member\",\n        \"tasks_completed\": 3,\n        \"weight_completed\": 8.5,\n        \"weight_share_percent\": 65.4,\n        \"on_time\": 2,\n        \"late\": 1,\n        \"without_due_date\": 0,\n        \"on_time_rate_percent\": 66.7,\n        \"comments\": 6,\n        \"activities\": 14\n      },\n      {\n        \"user\": {\n          \"id\": 1,\n          \"name\": \"Budi Santoso\",\n          \"email\": \"budi@example.com\"\n        },\n        \"role\": \"owner\",\n        \"tasks_completed\": 2,\n        \"weight_completed\": 4.5,\n        \"weight_share_percent\": 34.6,\n        \"on_time\": 2,\n        \"late\": 0,\n        \"without_due_date\": 0,\n        \"on_time_rate_percent\": 100.0,\n        \"comments\": 3,\n        \"activities\": 21\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "422 Unprocessable Content",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_id}}/contributions?",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_id}}",
+                    "contributions"
+                  ],
+                  "query": [
+                    {
+                      "key": "from",
+                      "value": "2026-12-01",
+                      "description": "Tanggal awal (YYYY-MM-DD)",
+                      "disabled": true
+                    },
+                    {
+                      "key": "to",
+                      "value": "2026-12-31",
+                      "description": "Tanggal akhir (YYYY-MM-DD)",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"The to field must be a date after or equal to from.\",\n  \"errors\": {\n    \"to\": [\n      \"The to field must be a date after or equal to from.\"\n    ]\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
