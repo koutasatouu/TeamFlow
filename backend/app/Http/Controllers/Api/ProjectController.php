@@ -52,7 +52,7 @@ class ProjectController extends Controller
 
         $this->logger->log($request, $project, 'project', $project->id, 'created', "Project \"{$project->name}\" dibuat");
 
-        $project->load('columns')->setAttribute('my_role', 'owner');
+        $project->refresh()->load('columns')->setAttribute('my_role', 'owner');
 
         return response()->json(['data' => $project], 201);
     }

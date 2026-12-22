@@ -30,6 +30,7 @@ class BoardColumnController extends Controller
             $column->position = ((int) $project->columns()->max('position')) + 1;
         }
         $column->save();
+        $column->refresh(); // muat nilai bawaan database (is_done_column)
 
         $this->logger->log($request, $project, 'column', $column->id, 'created', "Kolom \"{$column->name}\" dibuat");
 
