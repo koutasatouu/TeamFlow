@@ -171,6 +171,14 @@ Mengirim `column_id` lewat PUT/PATCH membalas 422; gunakan `/move`.
 
 Menambah dependensi ke diri sendiri, ke task project lain, duplikat, atau yang membentuk siklus membalas 422. Memindahkan task ke kolom selesai lewat `/move` membalas 422 (dengan `blocking_tasks`) selama prasyaratnya belum selesai. Prasyarat yang sudah dihapus tidak dihitung.
 
+### Laporan kontribusi
+
+| Method | Path | Peran | Fungsi | Sukses |
+|---|---|---|---|---|
+| GET | `/projects/{project}/contributions` | viewer | Laporan per anggota. Query opsional: `from`, `to` (format `YYYY-MM-DD`, inklusif) | 200 |
+
+Isi `data`: `period`, `summary` (jumlah task, selesai, terlambat, bobot), dan `members`. Tiap anggota punya `tasks_completed`, `weight_completed`, `weight_share_percent`, `on_time`, `late`, `without_due_date`, `on_time_rate_percent`, `comments`, `activities`. Task selesai dikreditkan ke assignee-nya (bobot dibagi rata), atau ke yang menyelesaikannya bila tidak ada assignee. `to` sebelum `from` atau format salah membalas 422.
+
 ### Kode status umum
 
 | Kode | Arti |
@@ -184,4 +192,4 @@ Menambah dependensi ke diri sendiri, ke task project lain, duplikat, atau yang m
 
 Endpoint di luar prefix `auth` dibatasi 120 permintaan per menit per pengguna.
 
-Endpoint untuk penugasan task dan laporan kontribusi belum ada di `routes/api.php`.
+Endpoint untuk penugasan task belum ada di `routes/api.php`.
