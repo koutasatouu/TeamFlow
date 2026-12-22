@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ActivityLogController;
 use App\Http\Controllers\Api\BoardColumnController;
 use App\Http\Controllers\Api\CommentController;
+use App\Http\Controllers\Api\ContributionController;
 use App\Http\Controllers\Api\ProjectController;
 use App\Http\Controllers\Api\ProjectMemberController;
 use App\Http\Controllers\Api\TaskController;
@@ -50,6 +51,8 @@ Route::middleware(['auth:api', 'throttle:120,1'])->group(function () {
         Route::post('tasks/{task}/comments', [CommentController::class, 'store'])->middleware('project.role:member')->whereNumber('task');
         Route::match(['put', 'patch'], 'comments/{comment}', [CommentController::class, 'update'])->middleware('project.role:member')->whereNumber('comment');
         Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->middleware('project.role:member')->whereNumber('comment');
+
+        Route::get('contributions', [ContributionController::class, 'index'])->middleware('project.role:viewer');
 
         Route::get('activity', [ActivityLogController::class, 'index'])->middleware('project.role:viewer');
     });
