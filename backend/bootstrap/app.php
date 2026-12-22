@@ -13,6 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['project.role' => \App\Http\Middleware\EnsureProjectRole::class]);
+
+        // Tidak ada halaman login web (route 'login'); tamu tidak boleh diarahkan ke sana.
+        // Tanpa ini request tanpa header Accept memicu RouteNotFoundException (500), bukan 401.
+        $middleware->redirectGuestsTo(fn () => null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // API selalu membalas JSON, termasuk 401, 404, dan 422.
