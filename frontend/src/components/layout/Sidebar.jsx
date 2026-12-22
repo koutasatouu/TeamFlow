@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { FolderKanban, KanbanSquare, Users } from 'lucide-react';
+import { BarChart3, FolderKanban, History, KanbanSquare, Users } from 'lucide-react';
 
 const linkClass = ({ isActive }) => (isActive ? 'menu-active font-semibold' : '');
 
@@ -19,6 +19,16 @@ export function Sidebar({ projectId, onNavigate }) {
             <li>
               <NavLink to={`/projects/${projectId}`} end className={linkClass}>
                 <KanbanSquare className="h-4 w-4" aria-hidden="true" /> Papan kanban
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to={`/projects/${projectId}/contributions`} className={linkClass}>
+                <BarChart3 className="h-4 w-4" aria-hidden="true" /> Kontribusi
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to={`/projects/${projectId}/activity`} className={linkClass}>
+                <History className="h-4 w-4" aria-hidden="true" /> Aktivitas
               </NavLink>
             </li>
             <li>

@@ -29,6 +29,7 @@ function MembersView({ projectId }) {
     return { project, members };
   }, [projectId]);
   const [dialog, setDialog] = useState(null); // { type: 'add' } | { type: 'remove', member }
+  const [updatingRoleId, setUpdatingRoleId] = useState(null);
   const close = () => setDialog(null);
 
   if (loading) {
@@ -42,6 +43,13 @@ function MembersView({ projectId }) {
     return (
       <PageContainer title="Anggota">
         <ErrorState error={error} onRetry={reload} />
+        {error.status === 404 || error.status === 403 ? (
+          <p className="mt-4 text-center">
+            <Link to="/projects" className="link link-primary">
+              Kembali ke daftar project
+            </Link>
+          </p>
+        ) : null}
       </PageContainer>
     );
   }
@@ -50,11 +58,14 @@ function MembersView({ projectId }) {
   const isOwner = project.my_role === 'owner';
 
   const changeRole = async (member, role) => {
+    setUpdatingRoleId(member.user_id);
     try {
       await projectService.updateMember(projectId, member.user_id, role);
       toast.success(`Peran ${member.name} diubah.`);
     } catch (e) {
       toast.error(e.message);
+    } finally {
+      setUpdatingRoleId(null);
     }
     reload({ silent: true });
   };
@@ -106,10 +117,21 @@ function MembersView({ projectId }) {
                   <td>{m.email}</td>
                   <td>
                     {isOwner && !locked ? (
-                      <select className="select select-sm" aria-label={`Peran ${m.name}`} value={m.role} onChange={(e) => changeRole(m, e.target.value)}>
-                        <option value="member">{ROLE_LABELS.member}</option>
-                        <option value="viewer">{ROLE_LABELS.viewer}</option>
-                      </select>
+                      <div className="inline-flex items-center gap-2">
+                        <select
+                          className="select select-sm"
+                          aria-label={`Peran ${m.name}`}
+                          value={m.role}
+                          disabled={updatingRoleId === m.user_id}
+                          onChange={(e) => changeRole(m, e.target.value)}
+                        >
+                          <option value="member">{ROLE_LABELS.member}</option>
+                          <option value="viewer">{ROLE_LABELS.viewer}</option>
+                        </select>
+                        {updatingRoleId === m.user_id && (
+                          <span className="loading loading-spinner loading-xs" aria-label="Menyimpan peran" />
+                        )}
+                      </div>
                     ) : (
                       ROLE_LABELS[m.role] || m.role
                     )}

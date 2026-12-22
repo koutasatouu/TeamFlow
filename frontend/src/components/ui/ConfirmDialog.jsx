@@ -17,14 +17,20 @@ export function ConfirmDialog({ open, title, message, confirmLabel = 'Hapus', on
     }
   };
 
+  const handleClose = () => {
+    if (state.loading) return;
+    setState({ loading: false, error: '' });
+    onClose();
+  };
+
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      onClose={handleClose}
       title={title}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose} disabled={state.loading}>
+          <Button variant="ghost" onClick={handleClose} disabled={state.loading}>
             Batal
           </Button>
           <Button variant="danger" loading={state.loading} onClick={confirm}>
