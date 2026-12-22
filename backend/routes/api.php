@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\ContributionController;
 use App\Http\Controllers\Api\ProjectController;
 use App\Http\Controllers\Api\ProjectMemberController;
 use App\Http\Controllers\Api\TaskController;
+use App\Http\Controllers\Api\TaskDependencyController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function () {
@@ -46,6 +47,10 @@ Route::middleware(['auth:api', 'throttle:120,1'])->group(function () {
         Route::match(['put', 'patch'], 'tasks/{task}', [TaskController::class, 'update'])->middleware('project.role:member')->whereNumber('task');
         Route::delete('tasks/{task}', [TaskController::class, 'destroy'])->middleware('project.role:member')->whereNumber('task');
         Route::post('tasks/{task}/move', [TaskController::class, 'move'])->middleware('project.role:member')->whereNumber('task');
+
+        Route::get('tasks/{task}/dependencies', [TaskDependencyController::class, 'index'])->middleware('project.role:viewer')->whereNumber('task');
+        Route::post('tasks/{task}/dependencies', [TaskDependencyController::class, 'store'])->middleware('project.role:member')->whereNumber('task');
+        Route::delete('tasks/{task}/dependencies/{dependsOn}', [TaskDependencyController::class, 'destroy'])->middleware('project.role:member')->whereNumber(['task', 'dependsOn']);
 
         Route::get('tasks/{task}/comments', [CommentController::class, 'index'])->middleware('project.role:viewer')->whereNumber('task');
         Route::post('tasks/{task}/comments', [CommentController::class, 'store'])->middleware('project.role:member')->whereNumber('task');

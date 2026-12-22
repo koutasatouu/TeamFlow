@@ -9,6 +9,7 @@ use App\Models\BoardColumn;
 use App\Models\Project;
 use App\Models\Task;
 use App\Services\ActivityLogger;
+use App\Services\TaskDependencies;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +17,10 @@ use Illuminate\Validation\Rule;
 
 class TaskController extends Controller
 {
-    public function __construct(private readonly ActivityLogger $logger) {}
+    public function __construct(
+        private readonly ActivityLogger $logger,
+        private readonly TaskDependencies $dependencies,
+    ) {}
 
     public function index(Request $request, Project $project): JsonResponse
     {
@@ -95,6 +99,18 @@ class TaskController extends Controller
         $dest = BoardColumn::findOrFail($request->validated('column_id'));
         $fromColumn = $t->column_id;
         $fromPos = $t->position;
+
+        // task tidak boleh masuk kolom selesai selama prasyaratnya belum selesai
+        if ($dest->is_done_column && ! $t->completed_at && ($blocking = $this->dependencies->blockers($t))->isNotEmpty()) {
+            $names = $blocking->map(fn ($b) => '"'.$b->title.'"')->join(', ', ' dan ');
+            $message = "Task belum bisa diselesaikan karena masih menunggu {$names}.";
+
+            return response()->json([
+                'message' => $message,
+                'errors' => ['column_id' => [$message]],
+                'blocking_tasks' => $blocking->map(fn ($b) => ['id' => $b->id, 'title' => $b->title])->values(),
+            ], 422);
+        }
 
         DB::transaction(function () use ($request, $t, $dest, $fromColumn, $fromPos) {
             // rapatkan urutan di kolom asal

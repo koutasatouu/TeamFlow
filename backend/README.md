@@ -161,6 +161,16 @@ Mengirim `column_id` lewat PUT/PATCH membalas 422; gunakan `/move`.
 | DELETE | `/projects/{project}/comments/{comment}` | member | Hapus komentar (penulis atau owner, selain itu 403) | 204 |
 | GET | `/projects/{project}/activity` | viewer | Log aktivitas. Query: `subject_type`, `action`, `per_page` | 200 |
 
+### Dependensi task
+
+| Method | Path | Peran | Fungsi | Sukses |
+|---|---|---|---|---|
+| GET | `/projects/{project}/tasks/{task}/dependencies` | viewer | Prasyarat (`dependencies`), task yang menunggu (`dependents`), `is_blocked`, `blocking_task_ids` | 200 |
+| POST | `/projects/{project}/tasks/{task}/dependencies` | member | Tambah prasyarat. Body: `depends_on_task_id` | 201 |
+| DELETE | `/projects/{project}/tasks/{task}/dependencies/{dependsOn}` | member | Hapus prasyarat (404 bila tidak ada) | 204 |
+
+Menambah dependensi ke diri sendiri, ke task project lain, duplikat, atau yang membentuk siklus membalas 422. Memindahkan task ke kolom selesai lewat `/move` membalas 422 (dengan `blocking_tasks`) selama prasyaratnya belum selesai. Prasyarat yang sudah dihapus tidak dihitung.
+
 ### Laporan kontribusi
 
 | Method | Path | Peran | Fungsi | Sukses |
@@ -182,4 +192,4 @@ Isi `data`: `period`, `summary` (jumlah task, selesai, terlambat, bobot), dan `m
 
 Endpoint di luar prefix `auth` dibatasi 120 permintaan per menit per pengguna.
 
-Endpoint untuk dependensi antar task dan penugasan task belum ada di `routes/api.php`.
+Endpoint untuk penugasan task belum ada di `routes/api.php`.
