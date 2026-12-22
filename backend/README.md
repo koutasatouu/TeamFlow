@@ -161,6 +161,14 @@ Mengirim `column_id` lewat PUT/PATCH membalas 422; gunakan `/move`.
 | DELETE | `/projects/{project}/comments/{comment}` | member | Hapus komentar (penulis atau owner, selain itu 403) | 204 |
 | GET | `/projects/{project}/activity` | viewer | Log aktivitas. Query: `subject_type`, `action`, `per_page` | 200 |
 
+### Laporan kontribusi
+
+| Method | Path | Peran | Fungsi | Sukses |
+|---|---|---|---|---|
+| GET | `/projects/{project}/contributions` | viewer | Laporan per anggota. Query opsional: `from`, `to` (format `YYYY-MM-DD`, inklusif) | 200 |
+
+Isi `data`: `period`, `summary` (jumlah task, selesai, terlambat, bobot), dan `members`. Tiap anggota punya `tasks_completed`, `weight_completed`, `weight_share_percent`, `on_time`, `late`, `without_due_date`, `on_time_rate_percent`, `comments`, `activities`. Task selesai dikreditkan ke assignee-nya (bobot dibagi rata), atau ke yang menyelesaikannya bila tidak ada assignee. `to` sebelum `from` atau format salah membalas 422.
+
 ### Kode status umum
 
 | Kode | Arti |
@@ -174,4 +182,4 @@ Mengirim `column_id` lewat PUT/PATCH membalas 422; gunakan `/move`.
 
 Endpoint di luar prefix `auth` dibatasi 120 permintaan per menit per pengguna.
 
-Endpoint untuk dependensi antar task, penugasan task, dan laporan kontribusi belum ada di `routes/api.php`.
+Endpoint untuk dependensi antar task dan penugasan task belum ada di `routes/api.php`.
