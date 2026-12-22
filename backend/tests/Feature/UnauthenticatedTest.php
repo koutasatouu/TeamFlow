@@ -26,4 +26,13 @@ class UnauthenticatedTest extends TestCase
             ->assertStatus(401)
             ->assertJson(['message' => 'Unauthenticated.']);
     }
+
+    public function test_non_numeric_project_id_does_not_match_any_route(): void
+    {
+        foreach (['abc', '99999999999999999999'] as $id) {
+            $this->getJson("/api/projects/{$id}")
+                ->assertStatus(404)
+                ->assertJsonPath('message', "The route api/projects/{$id} could not be found.");
+        }
+    }
 }

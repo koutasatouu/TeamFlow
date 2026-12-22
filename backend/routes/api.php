@@ -11,6 +11,12 @@ use App\Http\Controllers\Api\TaskController;
 use App\Http\Controllers\Api\TaskDependencyController;
 use Illuminate\Support\Facades\Route;
 
+// Parameter ID hanya angka (maksimal 18 digit, muat di bigint). Nilai lain dibalas 404,
+// bukan diteruskan ke PostgreSQL yang akan menolaknya dengan galat 500.
+foreach (['project', 'user', 'column', 'task', 'dependsOn', 'comment'] as $param) {
+    Route::pattern($param, '[0-9]{1,18}');
+}
+
 Route::prefix('auth')->group(function () {
     Route::post('register', [AuthController::class, 'register'])->middleware('throttle:10,1');
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
@@ -33,29 +39,29 @@ Route::middleware(['auth:api', 'throttle:120,1'])->group(function () {
 
         Route::get('members', [ProjectMemberController::class, 'index'])->middleware('project.role:viewer');
         Route::post('members', [ProjectMemberController::class, 'store'])->middleware('project.role:owner');
-        Route::patch('members/{user}', [ProjectMemberController::class, 'update'])->middleware('project.role:owner')->whereNumber('user');
-        Route::delete('members/{user}', [ProjectMemberController::class, 'destroy'])->middleware('project.role:viewer')->whereNumber('user');
+        Route::patch('members/{user}', [ProjectMemberController::class, 'update'])->middleware('project.role:owner');
+        Route::delete('members/{user}', [ProjectMemberController::class, 'destroy'])->middleware('project.role:viewer');
 
         Route::get('columns', [BoardColumnController::class, 'index'])->middleware('project.role:viewer');
         Route::post('columns', [BoardColumnController::class, 'store'])->middleware('project.role:owner');
-        Route::match(['put', 'patch'], 'columns/{column}', [BoardColumnController::class, 'update'])->middleware('project.role:owner')->whereNumber('column');
-        Route::delete('columns/{column}', [BoardColumnController::class, 'destroy'])->middleware('project.role:owner')->whereNumber('column');
+        Route::match(['put', 'patch'], 'columns/{column}', [BoardColumnController::class, 'update'])->middleware('project.role:owner');
+        Route::delete('columns/{column}', [BoardColumnController::class, 'destroy'])->middleware('project.role:owner');
 
         Route::get('tasks', [TaskController::class, 'index'])->middleware('project.role:viewer');
         Route::post('tasks', [TaskController::class, 'store'])->middleware('project.role:member');
-        Route::get('tasks/{task}', [TaskController::class, 'show'])->middleware('project.role:viewer')->whereNumber('task');
-        Route::match(['put', 'patch'], 'tasks/{task}', [TaskController::class, 'update'])->middleware('project.role:member')->whereNumber('task');
-        Route::delete('tasks/{task}', [TaskController::class, 'destroy'])->middleware('project.role:member')->whereNumber('task');
-        Route::post('tasks/{task}/move', [TaskController::class, 'move'])->middleware('project.role:member')->whereNumber('task');
+        Route::get('tasks/{task}', [TaskController::class, 'show'])->middleware('project.role:viewer');
+        Route::match(['put', 'patch'], 'tasks/{task}', [TaskController::class, 'update'])->middleware('project.role:member');
+        Route::delete('tasks/{task}', [TaskController::class, 'destroy'])->middleware('project.role:member');
+        Route::post('tasks/{task}/move', [TaskController::class, 'move'])->middleware('project.role:member');
 
-        Route::get('tasks/{task}/dependencies', [TaskDependencyController::class, 'index'])->middleware('project.role:viewer')->whereNumber('task');
-        Route::post('tasks/{task}/dependencies', [TaskDependencyController::class, 'store'])->middleware('project.role:member')->whereNumber('task');
-        Route::delete('tasks/{task}/dependencies/{dependsOn}', [TaskDependencyController::class, 'destroy'])->middleware('project.role:member')->whereNumber(['task', 'dependsOn']);
+        Route::get('tasks/{task}/dependencies', [TaskDependencyController::class, 'index'])->middleware('project.role:viewer');
+        Route::post('tasks/{task}/dependencies', [TaskDependencyController::class, 'store'])->middleware('project.role:member');
+        Route::delete('tasks/{task}/dependencies/{dependsOn}', [TaskDependencyController::class, 'destroy'])->middleware('project.role:member');
 
-        Route::get('tasks/{task}/comments', [CommentController::class, 'index'])->middleware('project.role:viewer')->whereNumber('task');
-        Route::post('tasks/{task}/comments', [CommentController::class, 'store'])->middleware('project.role:member')->whereNumber('task');
-        Route::match(['put', 'patch'], 'comments/{comment}', [CommentController::class, 'update'])->middleware('project.role:member')->whereNumber('comment');
-        Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->middleware('project.role:member')->whereNumber('comment');
+        Route::get('tasks/{task}/comments', [CommentController::class, 'index'])->middleware('project.role:viewer');
+        Route::post('tasks/{task}/comments', [CommentController::class, 'store'])->middleware('project.role:member');
+        Route::match(['put', 'patch'], 'comments/{comment}', [CommentController::class, 'update'])->middleware('project.role:member');
+        Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->middleware('project.role:member');
 
         Route::get('contributions', [ContributionController::class, 'index'])->middleware('project.role:viewer');
 

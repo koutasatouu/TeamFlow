@@ -66,6 +66,8 @@ DB_CONNECTION=pgsql
 DB_URL=postgresql://user:password@host/dbname?sslmode=require
 ```
 
+Untuk aplikasi maupun migrasi, pakai connection string **langsung** (host tanpa `-pooler`; matikan pilihan *Connection pooling* di tombol Connect). Lewat pooler, register dan login dibalas 500 dengan galat `current transaction is aborted`.
+
 Satu project Neon bisa dipakai bersama, tapi sebaiknya tiap orang membuat branch database sendiri di Neon agar migrasi dan data uji tidak saling menimpa. Jangan commit isi `.env`.
 
 Lalu jalankan:
@@ -116,7 +118,7 @@ Jangan pernah commit file `.env`. Yang masuk repo hanya `.env.example` berisi na
 Alurnya: database di Neon, backend di Render, frontend di Vercel. Deploy dalam urutan itu.
 
 **Database (Neon)**
-- Pakai connection string langsung (tanpa `-pooler`) untuk menjalankan migrasi.
+- Pakai connection string langsung (tanpa `-pooler`) untuk aplikasi dan migrasi.
 - Pakai branch terpisah untuk produksi dan pengembangan.
 
 **Backend (Render)**

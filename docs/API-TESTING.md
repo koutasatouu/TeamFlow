@@ -9,7 +9,7 @@ Seluruh data uji sintetis dan dibuat ulang pada setiap run.
 
 ## Hasil run terakhir
 
-Dijalankan dengan Newman 6 pada backend lokal (PHP 8.4, `APP_DEBUG=false`) dan database SQLite sementara. Belum dijalankan pada PostgreSQL/Neon.
+Dijalankan dengan Newman 6 pada backend lokal (PHP 8.4, `APP_DEBUG=false`) dan database SQLite sementara, lalu diulang pada PostgreSQL di Neon (host langsung, tanpa `-pooler`): 193 request, 505 assertion, 0 gagal. Run di Neon menemukan ID bukan angka dibalas 500, yang sudah diperbaiki.
 
 | Ukuran | Jumlah |
 | --- | --- |

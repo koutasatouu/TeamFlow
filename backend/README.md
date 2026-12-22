@@ -39,7 +39,7 @@ Jangan commit `.env`. Isi nilai asli hanya di berkas lokal.
 | `APP_URL` | Alamat backend, contoh `http://localhost:8000`. Dipakai juga sebagai `issuer` JWT |
 | `FRONTEND_URL` | Alamat frontend yang diizinkan CORS, contoh `http://localhost:5173` |
 | `DB_CONNECTION` | `pgsql` |
-| `DB_URL` | Connection string dari Neon (tombol Connect), bentuk `postgresql://user:password@host/dbname?sslmode=require`. Jika diisi, nilai `DB_HOST`, `DB_DATABASE`, dan seterusnya diabaikan |
+| `DB_URL` | Connection string dari Neon (tombol Connect), bentuk `postgresql://user:password@host/dbname?sslmode=require`. Jika diisi, nilai `DB_HOST`, `DB_DATABASE`, dan seterusnya diabaikan. Pakai host tanpa `-pooler` |
 | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `DB_SSLMODE` | Alternatif dari `DB_URL`. `DB_SSLMODE` bawaannya `require` |
 | `JWT_SECRET` | Kunci penanda token. Wajib, minimal 32 karakter acak |
 | `JWT_TTL_MINUTES` | Masa berlaku access token dalam menit (bawaan 15) |
