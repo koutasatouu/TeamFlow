@@ -134,7 +134,7 @@ Alurnya: database di Neon, backend di Render, frontend di Vercel. Deploy dalam u
 ## Status
 
 - [x] **Milestone 1:** perencanaan, ERD, dan setup repositori
-- [ ] **Milestone 2:** API backend, JWT, sanitasi input, dokumentasi Postman
+- [x] **Milestone 2:** API backend, JWT, sanitasi input, dokumentasi Postman
 - [ ] **Milestone 3:** antarmuka React yang terhubung ke API
 - [ ] **Milestone 4:** deployment dan video demo
 
