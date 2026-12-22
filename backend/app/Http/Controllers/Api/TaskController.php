@@ -34,8 +34,8 @@ class TaskController extends Controller
         $tasks = Task::where('project_id', $project->id)
             ->when($f['column_id'] ?? null, fn ($q, $v) => $q->where('column_id', $v))
             ->when($f['priority'] ?? null, fn ($q, $v) => $q->where('priority', $v))
-            // pencarian memakai binding parameter, bukan string mentah
-            ->when($f['q'] ?? null, fn ($q, $v) => $q->where('title', 'like', '%'.addcslashes($v, '%_\\').'%'))
+            // pencarian memakai binding parameter; whereLike tidak membedakan huruf besar-kecil (ILIKE di PostgreSQL)
+            ->when($f['q'] ?? null, fn ($q, $v) => $q->whereLike('title', '%'.addcslashes($v, '%_\\').'%'))
             ->orderBy('column_id')->orderBy('position')
             ->paginate((int) ($f['per_page'] ?? 20));
 
