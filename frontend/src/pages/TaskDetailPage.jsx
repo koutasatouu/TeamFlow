@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { MessageSquare, Pencil, Trash2 } from 'lucide-react';
 import { PageContainer } from '../components/layout/PageContainer';
 import { TaskForm } from '../components/board/TaskForm';
+import { TaskDependencies } from '../components/board/TaskDependencies';
 import { PriorityBadge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
@@ -108,6 +109,7 @@ function TaskDetail({ projectId, taskId }) {
             <h2 className="mb-2 font-display font-extrabold">Deskripsi</h2>
             {task.description ? <p className="whitespace-pre-wrap text-sm">{task.description}</p> : <p className="text-sm text-base-content/60">Belum ada deskripsi.</p>}
           </section>
+          <TaskDependencies projectId={projectId} taskId={taskId} canEdit={canEdit} />
           <Comments projectId={projectId} taskId={taskId} role={role} currentUserId={user?.id} />
         </div>
 
