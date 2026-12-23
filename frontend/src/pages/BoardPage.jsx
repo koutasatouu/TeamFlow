@@ -91,8 +91,7 @@ function BoardView({ projectId }) {
     }
   };
 
-  const saveTask = async (payload) => {
-    await boardService.createTask(projectId, payload);
+  const taskSaved = () => {
     close();
     toast.success('Task ditambahkan.');
     reload({ silent: true });
@@ -278,7 +277,14 @@ function BoardView({ projectId }) {
       )}
 
       <Modal open={dialog?.type === 'task'} onClose={close} title="Task baru" wide>
-        <TaskForm initial={{ column_id: dialog?.columnId }} columns={columns} onSave={saveTask} onCancel={close} />
+        <TaskForm
+          projectId={projectId}
+          initial={{ column_id: dialog?.columnId }}
+          columns={columns}
+          onSaved={taskSaved}
+          onPartialSave={() => reload({ silent: true })}
+          onCancel={close}
+        />
       </Modal>
       <Modal open={dialog?.type === 'column'} onClose={close} title={dialog?.column ? 'Ubah kolom' : 'Kolom baru'}>
         <ColumnForm initial={dialog?.column} onSave={saveColumn} onCancel={close} />

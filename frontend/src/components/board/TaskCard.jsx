@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, Users } from 'lucide-react';
 import { PriorityBadge } from '../ui/Badge';
 import { formatDate } from '../../lib/format';
 
@@ -20,12 +20,18 @@ export function TaskCard({ task, projectId, columns, canEdit, onMove, onDragStar
       </Link>
       <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-base-content/70">
         <PriorityBadge priority={task.priority} />
+        <span className="badge badge-outline badge-sm">Bobot {task.weight ?? 1}/5</span>
         {task.due_date && (
           <span className="inline-flex items-center gap-1">
             <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
             {formatDate(task.due_date)}
           </span>
         )}
+      </div>
+      <div className="mt-2 flex items-start gap-1.5 text-sm">
+        <Users className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+        <span className="sr-only">Penanggung jawab</span>
+        <span className="min-w-0 break-words">{task.assignees?.map((user) => user.name).join(', ') || 'Belum ditentukan'}</span>
       </div>
       {canEdit && (
         <select
