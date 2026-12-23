@@ -154,6 +154,7 @@ function Comments({ projectId, taskId, role, currentUserId }) {
   const toast = useToast();
   const { data: comments, error, loading, reload, setData } = useFetch((signal) => boardService.comments(projectId, taskId, { signal }), [projectId, taskId]);
   const [body, setBody] = useState('');
+  const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const canWrite = role === 'owner' || role === 'member';
 
@@ -187,11 +188,18 @@ function Comments({ projectId, taskId, role, currentUserId }) {
                   <strong className="text-base-content">{c.author?.name || 'Pengguna'}</strong> · {formatDateTime(c.created_at)}
                   {c.edited_at && ' · diubah'}
                 </span>
-                {canWrite && (c.user_id === currentUserId || role === 'owner') && (
-                  <button type="button" className="btn btn-ghost btn-xs" onClick={() => setDeleting(c)} aria-label="Hapus komentar">
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                )}
+                <div className="flex shrink-0 gap-1">
+                  {canWrite && c.user_id === currentUserId && (
+                    <button type="button" className="btn btn-ghost btn-xs" onClick={() => setEditing(c)} aria-label="Ubah komentar">
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                  {canWrite && (c.user_id === currentUserId || role === 'owner') && (
+                    <button type="button" className="btn btn-ghost btn-xs" onClick={() => setDeleting(c)} aria-label="Hapus komentar">
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
               </div>
               <p className="mt-1 whitespace-pre-wrap text-sm">{c.body}</p>
             </li>
@@ -213,7 +221,55 @@ function Comments({ projectId, taskId, role, currentUserId }) {
         <p className="mt-4 text-sm text-base-content/60">Pengamat hanya dapat membaca komentar.</p>
       )}
 
+      <Modal open={Boolean(editing)} onClose={() => setEditing(null)} title="Ubah komentar">
+        {editing && (
+          <EditCommentForm
+            comment={editing}
+            onCancel={() => setEditing(null)}
+            onSave={async (text) => {
+              const updated = await boardService.updateComment(projectId, editing.id, text);
+              setData((list) => list.map((c) => (c.id === editing.id ? { ...c, ...updated } : c)));
+              setEditing((current) => (current === editing ? null : current));
+              toast.success('Komentar diubah.');
+            }}
+          />
+        )}
+      </Modal>
       <ConfirmDialog open={Boolean(deleting)} onClose={() => setDeleting(null)} title="Hapus komentar?" message="Komentar ini akan dihapus." onConfirm={removeComment} />
     </section>
+  );
+}
+
+function EditCommentForm({ comment, onSave, onCancel }) {
+  const [draft, setDraft] = useState(comment.body);
+  const text = draft.trim();
+  const [submittedText, setSubmittedText] = useState(null);
+  const { submit, loading, errors, message } = useSubmit(() => {
+    setSubmittedText(text);
+    return onSave(text);
+  });
+
+  return (
+    <form onSubmit={submit} className="space-y-3" noValidate>
+      <FormError message={errors.body ? '' : message} />
+      <Field
+        as="textarea"
+        label="Isi komentar"
+        rows={4}
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+        error={submittedText === text ? errors.body : ''}
+        maxLength={5000}
+        disabled={loading}
+      />
+      <div className="flex justify-end gap-2">
+        <Button variant="ghost" disabled={loading} onClick={onCancel}>
+          Batal
+        </Button>
+        <Button type="submit" loading={loading} disabled={!text || text === comment.body.trim()}>
+          Simpan
+        </Button>
+      </div>
+    </form>
   );
 }
