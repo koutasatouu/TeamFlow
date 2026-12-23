@@ -47,8 +47,10 @@ export const boardService = {
     return api.delete(`${base(projectId)}/comments/${commentId}`);
   },
 
-  async activity(projectId, { signal } = {}) {
-    const res = await api.get(`${base(projectId)}/activity`, { query: { per_page: 20 }, signal });
-    return res.data ?? res;
+  async activity(projectId, { page = 1, perPage = 25, subjectType, signal } = {}) {
+    return api.get(`${base(projectId)}/activity`, {
+      query: { page, per_page: perPage, subject_type: subjectType },
+      signal,
+    });
   },
 };

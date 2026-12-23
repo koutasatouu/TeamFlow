@@ -33,4 +33,9 @@ export const projectService = {
   removeMember(id, userId) {
     return api.delete(`${base(id)}/members/${userId}`);
   },
+
+  // laporan kontribusi per anggota (periode opsional: from, to berformat YYYY-MM-DD)
+  async contributions(id, { from, to, signal } = {}) {
+    return (await api.get(`${base(id)}/contributions`, { query: { from, to }, signal })).data;
+  },
 };
