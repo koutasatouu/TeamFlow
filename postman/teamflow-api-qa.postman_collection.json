@@ -8547,6 +8547,741 @@
           ]
         },
         {
+          "name": "10b Penanggung jawab task (sukses, 401, 403, 404, 409, 422)",
+          "item": [
+            {
+              "name": "POST Tunjuk anggota sebagai penanggung jawab task 1",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{scMemberToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/projects/{{scPid}}/tasks/{{scTaskId}}/assignees",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"user_id\": \"{{scMemberId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", function () {",
+                      "  pm.response.to.have.status(201);",
+                      "});",
+                      "if (pm.response.code === 201) {",
+                      "  const data = pm.response.json();",
+                      "  pm.test(\"Penanggung jawab\", function () {",
+                      "    const assignees = data.data.assignees;",
+                      "    pm.expect(assignees.map(function (a) { return String(a.id); })).to.eql([String(pm.collectionVariables.get(\"scMemberId\"))]);",
+                      "    pm.expect(assignees[0]).to.have.all.keys([\"id\",\"name\"]);",
+                      "  });",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "POST Tunjuk penanggung jawab kedua",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{scOwnerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/projects/{{scPid}}/tasks/{{scTaskId}}/assignees",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"user_id\": \"{{scOwnerId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", function () {",
+                      "  pm.response.to.have.status(201);",
+                      "});",
+                      "if (pm.response.code === 201) {",
+                      "  const data = pm.response.json();",
+                      "  pm.test(\"Penanggung jawab\", function () {",
+                      "    const assignees = data.data.assignees;",
+                      "    pm.expect(assignees.map(function (a) { return String(a.id); })).to.eql([String(pm.collectionVariables.get(\"scMemberId\")), String(pm.collectionVariables.get(\"scOwnerId\"))]);",
+                      "    pm.expect(assignees[0]).to.have.all.keys([\"id\",\"name\"]);",
+                      "  });",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "POST Tunjuk orang yang sudah menjadi penanggung jawab",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{scMemberToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/projects/{{scPid}}/tasks/{{scTaskId}}/assignees",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"user_id\": \"{{scMemberId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 409\", function () {",
+                      "  pm.response.to.have.status(409);",
+                      "});",
+                      "if (pm.response.code === 409) {",
+                      "  const data = pm.response.json();",
+                      "  pm.test(\"Tidak membocorkan stack trace\", function () {",
+                      "    pm.expect(data).to.not.have.any.keys(\"exception\", \"trace\", \"file\", \"line\");",
+                      "  });",
+                      "  pm.test(\"Pesan galat\", function () {",
+                      "    pm.expect(data.message).to.equal(\"Pengguna sudah menjadi penanggung jawab task ini.\");",
+                      "  });",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET Detail task menyertakan penanggung jawab",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{scViewerToken}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/projects/{{scPid}}/tasks/{{scTaskId}}"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "if (pm.response.code === 200) {",
+                      "  const data = pm.response.json();",
+                      "  pm.test(\"Penanggung jawab\", function () {",
+                      "    const assignees = data.data.assignees;",
+                      "    pm.expect(assignees.map(function (a) { return String(a.id); })).to.eql([String(pm.collectionVariables.get(\"scMemberId\")), String(pm.collectionVariables.get(\"scOwnerId\"))]);",
+                      "    pm.expect(assignees[0]).to.have.all.keys([\"id\",\"name\"]);",
+                      "  });",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET Daftar task menyertakan penanggung jawab",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{scViewerToken}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/projects/{{scPid}}/tasks?per_page=100"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "if (pm.response.code === 200) {",
+                      "  const data = pm.response.json();",
+                      "  pm.test(\"Penanggung jawab\", function () {",
+                      "    const assignees = data.data.find(function (t) { return String(t.id) === String(pm.collectionVariables.get(\"scTaskId\")); }).assignees;",
+                      "    pm.expect(assignees.map(function (a) { return String(a.id); })).to.eql([String(pm.collectionVariables.get(\"scMemberId\")), String(pm.collectionVariables.get(\"scOwnerId\"))]);",
+                      "    pm.expect(assignees[0]).to.have.all.keys([\"id\",\"name\"]);",
+                      "  });",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "POST Tunjuk pengguna yang bukan anggota project B",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{scOwnerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/projects/{{scPidB}}/tasks/{{scTaskB}}/assignees",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"user_id\": \"{{scMemberId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 422\", function () {",
+                      "  pm.response.to.have.status(422);",
+                      "});",
+                      "if (pm.response.code === 422) {",
+                      "  const data = pm.response.json();",
+                      "  pm.test(\"Tidak membocorkan stack trace\", function () {",
+                      "    pm.expect(data).to.not.have.any.keys(\"exception\", \"trace\", \"file\", \"line\");",
+                      "  });",
+                      "  pm.test(\"Galat validasi per field\", function () {",
+                      "    pm.expect(data).to.include.keys([\"message\",\"errors\"]);",
+                      "    pm.expect(data.errors).to.include.keys([\"user_id\"]);",
+                      "  });",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "POST Tunjuk pengguna yang tidak ada",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{scMemberToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/projects/{{scPid}}/tasks/{{scTaskId}}/assignees",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"user_id\": 999999\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 422\", function () {",
+                      "  pm.response.to.have.status(422);",
+                      "});",
+                      "if (pm.response.code === 422) {",
+                      "  const data = pm.response.json();",
+                      "  pm.test(\"Tidak membocorkan stack trace\", function () {",
+                      "    pm.expect(data).to.not.have.any.keys(\"exception\", \"trace\", \"file\", \"line\");",
+                      "  });",
+                      "  pm.test(\"Galat validasi per field\", function () {",
+                      "    pm.expect(data).to.include.keys([\"message\",\"errors\"]);",
+                      "    pm.expect(data.errors).to.include.keys([\"user_id\"]);",
+                      "  });",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "POST Tunjuk penanggung jawab tanpa user_id",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{scMemberToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/projects/{{scPid}}/tasks/{{scTaskId}}/assignees",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 422\", function () {",
+                      "  pm.response.to.have.status(422);",
+                      "});",
+                      "if (pm.response.code === 422) {",
+                      "  const data = pm.response.json();",
+                      "  pm.test(\"Tidak membocorkan stack trace\", function () {",
+                      "    pm.expect(data).to.not.have.any.keys(\"exception\", \"trace\", \"file\", \"line\");",
+                      "  });",
+                      "  pm.test(\"Galat validasi per field\", function () {",
+                      "    pm.expect(data).to.include.keys([\"message\",\"errors\"]);",
+                      "    pm.expect(data.errors).to.include.keys([\"user_id\"]);",
+                      "  });",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "POST Tunjuk penanggung jawab pada task yang tidak ada",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{scMemberToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/projects/{{scPid}}/tasks/999999/assignees",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"user_id\": \"{{scMemberId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 404\", function () {",
+                      "  pm.response.to.have.status(404);",
+                      "});",
+                      "if (pm.response.code === 404) {",
+                      "  const data = pm.response.json();",
+                      "  pm.test(\"Tidak membocorkan stack trace\", function () {",
+                      "    pm.expect(data).to.not.have.any.keys(\"exception\", \"trace\", \"file\", \"line\");",
+                      "  });",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "POST Tunjuk penanggung jawab task project B lewat project A",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{scOwnerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/projects/{{scPid}}/tasks/{{scTaskB}}/assignees",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"user_id\": \"{{scOwnerId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 404\", function () {",
+                      "  pm.response.to.have.status(404);",
+                      "});",
+                      "if (pm.response.code === 404) {",
+                      "  const data = pm.response.json();",
+                      "  pm.test(\"Tidak membocorkan stack trace\", function () {",
+                      "    pm.expect(data).to.not.have.any.keys(\"exception\", \"trace\", \"file\", \"line\");",
+                      "  });",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "POST Tunjuk penanggung jawab tanpa token",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/projects/{{scPid}}/tasks/{{scTaskId}}/assignees",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"user_id\": \"{{scMemberId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 401\", function () {",
+                      "  pm.response.to.have.status(401);",
+                      "});",
+                      "if (pm.response.code === 401) {",
+                      "  const data = pm.response.json();",
+                      "  pm.test(\"Tidak membocorkan stack trace\", function () {",
+                      "    pm.expect(data).to.not.have.any.keys(\"exception\", \"trace\", \"file\", \"line\");",
+                      "  });",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "POST Viewer menunjuk penanggung jawab",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{scViewerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/projects/{{scPid}}/tasks/{{scTaskId}}/assignees",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"user_id\": \"{{scViewerId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 403\", function () {",
+                      "  pm.response.to.have.status(403);",
+                      "});",
+                      "if (pm.response.code === 403) {",
+                      "  const data = pm.response.json();",
+                      "  pm.test(\"Tidak membocorkan stack trace\", function () {",
+                      "    pm.expect(data).to.not.have.any.keys(\"exception\", \"trace\", \"file\", \"line\");",
+                      "  });",
+                      "  pm.test(\"Pesan galat\", function () {",
+                      "    pm.expect(data.message).to.equal(\"Anda tidak punya akses untuk aksi ini di project tersebut.\");",
+                      "  });",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "DELETE Viewer melepas penanggung jawab",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{scViewerToken}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/projects/{{scPid}}/tasks/{{scTaskId}}/assignees/{{scMemberId}}"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 403\", function () {",
+                      "  pm.response.to.have.status(403);",
+                      "});",
+                      "if (pm.response.code === 403) {",
+                      "  const data = pm.response.json();",
+                      "  pm.test(\"Tidak membocorkan stack trace\", function () {",
+                      "    pm.expect(data).to.not.have.any.keys(\"exception\", \"trace\", \"file\", \"line\");",
+                      "  });",
+                      "  pm.test(\"Pesan galat\", function () {",
+                      "    pm.expect(data.message).to.equal(\"Anda tidak punya akses untuk aksi ini di project tersebut.\");",
+                      "  });",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "DELETE Lepas penanggung jawab",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{scMemberToken}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/projects/{{scPid}}/tasks/{{scTaskId}}/assignees/{{scMemberId}}"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 204\", function () {",
+                      "  pm.response.to.have.status(204);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "DELETE Lepas orang yang bukan penanggung jawab",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{scMemberToken}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/projects/{{scPid}}/tasks/{{scTaskId}}/assignees/{{scMemberId}}"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 404\", function () {",
+                      "  pm.response.to.have.status(404);",
+                      "});",
+                      "if (pm.response.code === 404) {",
+                      "  const data = pm.response.json();",
+                      "  pm.test(\"Tidak membocorkan stack trace\", function () {",
+                      "    pm.expect(data).to.not.have.any.keys(\"exception\", \"trace\", \"file\", \"line\");",
+                      "  });",
+                      "  pm.test(\"Pesan galat\", function () {",
+                      "    pm.expect(data.message).to.equal(\"Penanggung jawab tidak ditemukan.\");",
+                      "  });",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET Detail task setelah penanggung jawab dilepas",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{scViewerToken}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/projects/{{scPid}}/tasks/{{scTaskId}}"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "if (pm.response.code === 200) {",
+                      "  const data = pm.response.json();",
+                      "  pm.test(\"Penanggung jawab\", function () {",
+                      "    const assignees = data.data.assignees;",
+                      "    pm.expect(assignees.map(function (a) { return String(a.id); })).to.eql([String(pm.collectionVariables.get(\"scOwnerId\"))]);",
+                      "    pm.expect(assignees[0]).to.have.all.keys([\"id\",\"name\"]);",
+                      "  });",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
           "name": "11 Pembersihan",
           "item": [
             {

@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token', 'token_version'])]
+#[Hidden(['password', 'remember_token', 'token_version', 'pivot'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */

@@ -56,7 +56,8 @@ class Task extends Model
 
     public function assignees(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'task_assignees')->withPivot(['assigned_by', 'assigned_at']);
+        return $this->belongsToMany(User::class, 'task_assignees')->withPivot(['assigned_by', 'assigned_at'])
+            ->orderBy('task_assignees.id');
     }
 
     /** Task prasyarat yang harus selesai lebih dulu. */

@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\CommentController;
 use App\Http\Controllers\Api\ContributionController;
 use App\Http\Controllers\Api\ProjectController;
 use App\Http\Controllers\Api\ProjectMemberController;
+use App\Http\Controllers\Api\TaskAssigneeController;
 use App\Http\Controllers\Api\TaskController;
 use App\Http\Controllers\Api\TaskDependencyController;
 use Illuminate\Support\Facades\Route;
@@ -53,6 +54,9 @@ Route::middleware(['auth:api', 'throttle:120,1'])->group(function () {
         Route::match(['put', 'patch'], 'tasks/{task}', [TaskController::class, 'update'])->middleware('project.role:member');
         Route::delete('tasks/{task}', [TaskController::class, 'destroy'])->middleware('project.role:member');
         Route::post('tasks/{task}/move', [TaskController::class, 'move'])->middleware('project.role:member');
+
+        Route::post('tasks/{task}/assignees', [TaskAssigneeController::class, 'store'])->middleware('project.role:member');
+        Route::delete('tasks/{task}/assignees/{user}', [TaskAssigneeController::class, 'destroy'])->middleware('project.role:member');
 
         Route::get('tasks/{task}/dependencies', [TaskDependencyController::class, 'index'])->middleware('project.role:viewer');
         Route::post('tasks/{task}/dependencies', [TaskDependencyController::class, 'store'])->middleware('project.role:member');

@@ -32,6 +32,7 @@ class TaskController extends Controller
         ]);
 
         $tasks = Task::where('project_id', $project->id)
+            ->with('assignees:id,name')
             ->when($f['column_id'] ?? null, fn ($q, $v) => $q->where('column_id', $v))
             ->when($f['priority'] ?? null, fn ($q, $v) => $q->where('priority', $v))
             // pencarian memakai binding parameter; whereLike tidak membedakan huruf besar-kecil (ILIKE di PostgreSQL)
@@ -54,12 +55,12 @@ class TaskController extends Controller
 
         $this->logger->log($request, $project, 'task', $task->id, 'created', "Task \"{$task->title}\" dibuat");
 
-        return response()->json(['data' => $task], 201);
+        return response()->json(['data' => $task->load('assignees:id,name')], 201);
     }
 
     public function show(Project $project, int $task): JsonResponse
     {
-        return response()->json(['data' => $this->find($project, $task)->load(['creator:id,name', 'column'])]);
+        return response()->json(['data' => $this->find($project, $task)->load(['creator:id,name', 'column', 'assignees:id,name'])]);
     }
 
     public function update(TaskRequest $request, Project $project, int $task): JsonResponse
@@ -80,7 +81,7 @@ class TaskController extends Controller
                 ['before' => $before, 'after' => $changes]);
         }
 
-        return response()->json(['data' => $t]);
+        return response()->json(['data' => $t->load('assignees:id,name')]);
     }
 
     public function destroy(Request $request, Project $project, int $task): JsonResponse
@@ -131,7 +132,7 @@ class TaskController extends Controller
                 ['before' => ['column_id' => $fromColumn], 'after' => ['column_id' => $dest->id]]);
         }
 
-        return response()->json(['data' => $t->fresh()]);
+        return response()->json(['data' => $t->fresh('assignees:id,name')]);
     }
 
     private function applyDoneState(Task $task, ?BoardColumn $column, Request $request): void
