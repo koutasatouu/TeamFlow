@@ -3,7 +3,7 @@
 Dokumen ini menjelaskan koleksi Postman `postman/teamflow-api-qa.postman_collection.json` dan cara menjalankannya. Koleksi berisi dua bagian:
 
 1. **Jalur sukses (#95, 37 request).** Autentikasi, project, anggota, kolom, task, komentar, dan riwayat aktivitas, ditambah satu skenario 422 dan dua skenario 409.
-2. **Skenario error dan keamanan Milestone 2 (#93, 156 request).** Folder `Skenario error dan keamanan (Milestone 2)`, dibahas di bawah.
+2. **Skenario error dan keamanan Milestone 2 (#93, 156 request, ditambah 16 request penanggung jawab task dari #118).** Folder `Skenario error dan keamanan (Milestone 2)`, dibahas di bawah.
 
 Seluruh data uji sintetis dan dibuat ulang pada setiap run.
 
@@ -11,10 +11,12 @@ Seluruh data uji sintetis dan dibuat ulang pada setiap run.
 
 Dijalankan dengan Newman 6 pada backend lokal (PHP 8.4, `APP_DEBUG=false`) dan database SQLite sementara, lalu diulang pada PostgreSQL di Neon (host langsung, tanpa `-pooler`): 193 request, 505 assertion, 0 gagal. Run di Neon menemukan ID bukan angka dibalas 500, yang sudah diperbaiki.
 
+Setelah folder `10b` (penanggung jawab task, #118) ditambahkan, koleksi dijalankan lagi pada backend lokal (PHP 8.5) dengan SQLite sementara: 209 request, 543 assertion, 0 gagal. Folder `10b` belum dijalankan di Neon.
+
 | Ukuran | Jumlah |
 | --- | --- |
-| Request | 193 (37 jalur sukses + 156 skenario) |
-| Assertion | 505 |
+| Request | 209 (37 jalur sukses + 172 skenario) |
+| Assertion | 543 |
 | Gagal | 0 |
 
 Run yang sama diulang dua kali berturut-turut (dengan jeda satu menit) pada database yang sama dan hasilnya sama. Catatan penting: pada `main` yang belum memuat perbaikan respons create (PR #112), dua assertion lama dari jalur sukses gagal, yaitu kunci `status` pada `POST /projects` dan `is_done_column` pada `POST /projects/{project}/columns`. Setelah PR #112 digabung, keduanya lulus. Assertion skenario baru tidak bergantung pada perbaikan itu.
@@ -34,6 +36,7 @@ Semua skenario ada di folder `Skenario error dan keamanan (Milestone 2)`. Setiap
 | 422 | `04`, `09`, `06` | Register email ganda dan password lemah, login tanpa password dan email salah format, `weight` di luar 1 sampai 5, `priority` tidak valid, `due_date` salah format dan tanggal tidak ada, `column_id` milik project lain, deadline sebelum start_date, nama terlalu panjang, tipe data salah, `per_page` terlalu besar, dependensi ke diri sendiri, dependensi ganda, siklus dependensi, prasyarat di project lain, pindah ke kolom selesai selagi prasyarat belum selesai (respons memuat `blocking_tasks`). |
 | 429 | `07` | Lima login gagal dengan email yang sama dibalas 401, percobaan keenam dibalas 429 dengan header `Retry-After`. |
 | Injeksi dan XSS | `08` | `' OR 1=1 --` pada pencarian `q`, filter aktivitas, email dan password login, dan judul task. `UNION SELECT` pada `q`. Wildcard `%`. `DROP TABLE` pada judul. `<script>alert(1)</script>` pada title, description, komentar, dan nama project. Semua dibalas 200, 201, 401, atau 422, tidak pernah 500, dan payload tersimpan sebagai teks biasa dengan `Content-Type: application/json`. |
+| Penanggung jawab task | `10b` | Tunjuk (201) dan lepas (204), `assignees` di daftar dan detail task, penunjukan ganda (409), bukan anggota project atau tanpa `user_id` (422), viewer (403), tanpa token (401), task yang tidak ada atau milik project lain (404). |
 
 ### Perilaku yang teramati dan dicatat apa adanya
 

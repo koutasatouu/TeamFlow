@@ -91,7 +91,7 @@ API tersedia di `http://localhost:8000/api`. Pemeriksaan sederhana: `GET http://
 php artisan test
 ```
 
-Tes memakai SQLite in-memory dan `JWT_SECRET` dari `phpunit.xml`, jadi tidak menyentuh database Neon dan tidak membutuhkan `.env`. Berkasnya ada di `tests/Feature` (auth dan request tanpa token, project, peran, papan dan task, dependensi, komentar dan log aktivitas, laporan kontribusi, keamanan).
+Tes memakai SQLite in-memory dan `JWT_SECRET` dari `phpunit.xml`, jadi tidak menyentuh database Neon dan tidak membutuhkan `.env`. Berkasnya ada di `tests/Feature` (auth dan request tanpa token, project, peran, papan dan task, penanggung jawab task, dependensi, komentar dan log aktivitas, laporan kontribusi, keamanan).
 
 ## Menguji dengan Postman
 
@@ -166,6 +166,17 @@ Menghapus kolom yang masih berisi task membalas 409.
 
 Mengirim `column_id` yang berbeda lewat PUT/PATCH membalas 422; gunakan `/move`. `column_id` harus milik project yang sama (422 bila tidak). Task, kolom, atau komentar milik project lain yang diakses lewat project ini membalas 404.
 
+Daftar task, detail task, task di papan (`/columns`), dan balasan buat, ubah, serta pindah task menyertakan `assignees`: daftar `{ id, name }` penanggung jawab, atau `[]` bila belum ada.
+
+### Penanggung jawab task
+
+| Method | Path | Peran | Fungsi | Sukses | Galat |
+|---|---|---|---|---|---|
+| POST | `/projects/{project}/tasks/{task}/assignees` | member | Tunjuk penanggung jawab. Body: `user_id`. Balasannya task beserta `assignees` | 201 | 401, 403, 404, 409, 422 |
+| DELETE | `/projects/{project}/tasks/{task}/assignees/{user}` | member | Lepas penanggung jawab (404 bila orang itu bukan penanggung jawabnya) | 204 | 401, 403, 404 |
+
+Satu task bisa punya beberapa penanggung jawab. Hanya anggota project (peran apa pun) yang bisa ditunjuk, selain itu 422; menunjuk orang yang sama dua kali membalas 409. Viewer tidak bisa menunjuk atau melepas (403).
+
 ### Komentar dan aktivitas
 
 | Method | Path | Peran | Fungsi | Sukses | Galat |
@@ -202,15 +213,13 @@ Semua galat membalas JSON dengan field `message`; galat validasi menambah `error
 |---|---|---|
 | 200 OK | Permintaan berhasil dan ada isi balasan: baca, ubah, pindah task, login, refresh, logout | `GET /projects/{project}`, `POST /auth/login` |
 | 201 Created | Data baru berhasil dibuat | `POST /projects`, `POST /auth/register`, `POST .../tasks` |
-| 204 No Content | Berhasil dan tanpa isi balasan; dipakai semua `DELETE` pada project, kolom, task, komentar, anggota, dan dependensi | `DELETE /projects/{project}` |
+| 204 No Content | Berhasil dan tanpa isi balasan; dipakai semua `DELETE` pada project, kolom, task, komentar, anggota, dependensi, dan penanggung jawab | `DELETE /projects/{project}` |
 | 400 Bad Request | Tidak dipakai. Body JSON yang rusak dibaca sebagai input kosong sehingga hasilnya 422 | `POST /projects` dengan body `{"name":` membalas 422 |
 | 401 Unauthorized | Token tidak ada, rusak, atau kedaluwarsa; refresh token tidak dikenal, dicabut, atau kedaluwarsa; email atau password login salah. Berlaku juga tanpa header `Accept` | `GET /auth/me` tanpa token |
 | 403 Forbidden | Pengguna login tetapi bukan anggota project itu, atau perannya kurang dari yang diminta rute; mengubah komentar orang lain; non-owner mengeluarkan anggota lain | viewer `POST .../tasks`; member `DELETE /projects/{project}` |
-| 404 Not Found | Project (id tidak ada), task, kolom, komentar, anggota, atau dependensi tidak ditemukan; data milik project lain diakses lewat project ini; email anggota belum terdaftar; id bukan angka pada rute bernomor; rute tidak ada. Bukan anggota dari project yang ada membalas 403, bukan 404 | `GET /projects/999999` |
+| 404 Not Found | Project (id tidak ada), task, kolom, komentar, anggota, dependensi, atau penanggung jawab tidak ditemukan; data milik project lain diakses lewat project ini; email anggota belum terdaftar; id bukan angka pada rute bernomor; rute tidak ada. Bukan anggota dari project yang ada membalas 403, bukan 404 | `GET /projects/999999` |
 | 405 Method Not Allowed | Method tidak didukung oleh rute | `DELETE /projects` |
-| 409 Conflict | Bertabrakan dengan keadaan data: anggota sudah ada, mengubah atau mengeluarkan owner, menghapus kolom yang masih berisi task | `DELETE .../columns/{column}` yang berisi task |
-| 422 Unprocessable Entity | Validasi gagal (field wajib, tipe, panjang, format tanggal, nilai di luar daftar, `weight` di luar 1-5, kolom milik project lain), atau aturan bisnis tidak terpenuhi: dependensi ke diri sendiri, ganda, atau siklus; memindah task ke kolom selesai selagi prasyaratnya belum selesai; mengganti kolom lewat PUT/PATCH; body JSON rusak | `POST .../tasks` dengan `weight: 9` |
+| 409 Conflict | Bertabrakan dengan keadaan data: anggota atau penanggung jawab sudah ada, mengubah atau mengeluarkan owner, menghapus kolom yang masih berisi task | `DELETE .../columns/{column}` yang berisi task |
+| 422 Unprocessable Entity | Validasi gagal (field wajib, tipe, panjang, format tanggal, nilai di luar daftar, `weight` di luar 1-5, kolom milik project lain), atau aturan bisnis tidak terpenuhi: menunjuk penanggung jawab yang bukan anggota project; dependensi ke diri sendiri, ganda, atau siklus; memindah task ke kolom selesai selagi prasyaratnya belum selesai; mengganti kolom lewat PUT/PATCH; body JSON rusak | `POST .../tasks` dengan `weight: 9` |
 | 429 Too Many Requests | Melebihi rate limit: login 5 per menit per kombinasi email dan IP, register 10 per menit, refresh 30 per menit, endpoint lain 120 per menit per pengguna. Header `Retry-After` berisi detik tunggu | percobaan login ke-6 dalam semenit |
 | 500 Internal Server Error | Kesalahan tak terduga di server. Tidak ada endpoint yang sengaja membalas 500. Saat `APP_DEBUG=false` balasannya berisi pesan generik tanpa stack trace, path berkas, atau SQL; jangan menyalakan `APP_DEBUG=true` di produksi | |
-
-Endpoint untuk penugasan task belum ada di `routes/api.php`.

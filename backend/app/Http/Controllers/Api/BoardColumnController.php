@@ -17,7 +17,7 @@ class BoardColumnController extends Controller
     /** Papan lengkap: kolom beserta task di dalamnya. */
     public function index(Project $project): JsonResponse
     {
-        $columns = $project->columns()->with('tasks')->get();
+        $columns = $project->columns()->with('tasks.assignees:id,name')->get();
 
         return response()->json(['data' => $columns]);
     }
