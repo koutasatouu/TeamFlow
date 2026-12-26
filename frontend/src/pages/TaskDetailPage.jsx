@@ -63,8 +63,7 @@ function TaskDetail({ projectId, taskId }) {
   const role = project.my_role;
   const canEdit = role === 'owner' || role === 'member';
 
-  const save = async (payload) => {
-    await boardService.updateTask(projectId, taskId, payload);
+  const taskSaved = () => {
     close();
     toast.success('Task diperbarui.');
     reload({ silent: true });
@@ -115,6 +114,10 @@ function TaskDetail({ projectId, taskId }) {
 
         <aside className="card h-fit space-y-3 border border-base-300 bg-base-100 p-5 text-sm">
           <Info label="Kolom">{task.column?.name}</Info>
+          <Info label="Bobot">{task.weight ?? 1} / 5</Info>
+          <Info label="Penanggung jawab">
+            <span className="break-words">{task.assignees?.map((user) => user.name).join(', ') || 'Belum ditentukan'}</span>
+          </Info>
           <Info label="Prioritas">
             <PriorityBadge priority={task.priority} />
           </Info>
@@ -125,7 +128,13 @@ function TaskDetail({ projectId, taskId }) {
       </div>
 
       <Modal open={dialog === 'edit'} onClose={close} title="Ubah task" wide>
-        <TaskForm initial={task} onSave={save} onCancel={close} />
+        <TaskForm
+          projectId={projectId}
+          initial={task}
+          onSaved={taskSaved}
+          onPartialSave={() => reload({ silent: true })}
+          onCancel={close}
+        />
       </Modal>
       <ConfirmDialog open={dialog === 'delete'} onClose={close} title="Hapus task?" message={`Task "${task.title}" beserta komentarnya akan dihapus.`} onConfirm={remove} />
     </PageContainer>

@@ -26,6 +26,17 @@ export const boardService = {
   async updateTask(projectId, taskId, payload) {
     return (await api.patch(`${base(projectId)}/tasks/${taskId}`, payload)).data;
   },
+  async syncAssignees(projectId, task, selectedIds) {
+    const url = `${base(projectId)}/tasks/${task.id}/assignees`;
+    const current = (task.assignees ?? []).map((user) => user.id);
+    // Tambahkan pengganti sebelum melepas penanggung jawab lama.
+    for (const id of selectedIds) {
+      if (!current.includes(id)) await api.post(url, { user_id: id });
+    }
+    for (const id of current) {
+      if (!selectedIds.includes(id)) await api.delete(`${url}/${id}`);
+    }
+  },
   removeTask(projectId, taskId) {
     return api.delete(`${base(projectId)}/tasks/${taskId}`);
   },
